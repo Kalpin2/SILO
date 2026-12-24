@@ -138,7 +138,7 @@ Follow `AGENTS.md` and `ENGINEERING_STANDARDS.md`: zero useless comments, proper
 
 ## Phase 5 — Optional AI Try-On, Relaxed Waiting UX & Web Worker `.zip` Backup
 
-- [ ] **T5.1 — Build Lazy Direct-Browser HF ZeroGPU Adapter, Floating Waiting Bar & Lo-Fi Audio**
+- [x] **T5.1 — Build Lazy Direct-Browser HF ZeroGPU Adapter, Floating Waiting Bar & Lo-Fi Audio**
   - **Target files:** `src/engine/tryOnClient.ts`, `src/engine/ambientAudio.ts`, `src/components/studio/TryOnQueueBar.tsx`
   - **Implementation:** Dynamically import `@gradio/client` on click, check `db.tryOnCache`, fall back across public VTON Spaces (`yisol/IDM-VTON`, `zhengchong/CatVTON`), and show calm Indonesian fallback notices when queues are busy. Build mute-by-default Web Audio Lo-Fi chord pad + completion chime and persistent non-blocking `TryOnQueueBar` with device-aware casual waiting copy (Desktop vs Mobile).
   - **Verify:** `npm run verify` passes; `@gradio/client` emits only as a lazy chunk; navigating across tabs preserves active queue bar state.

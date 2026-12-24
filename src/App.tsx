@@ -1,9 +1,11 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { lazy, Suspense, useCallback, useState } from 'react';
+import { lazy, Suspense, useCallback, useRef, useState } from 'react';
 import type { AppTab } from './components/layout/AppShell';
 import { TabErrorBoundary } from './components/layout/TabErrorBoundary';
+import type { TryOnQueueState } from './components/studio/TryOnQueueBar';
 import type { OutfitLayerPlacement, WardrobeItem } from './db/schema';
 import { db } from './db/schema';
+import { useBlobUrl } from './hooks/useBlobUrl';
 import { useGlobalShortcuts } from './hooks/useGlobalShortcuts';
 
 const AppShell = lazy(() =>
@@ -46,6 +48,16 @@ const ProfileView = lazy(() =>
     default: m.ProfileView,
   })),
 );
+const TryOnQueueBar = lazy(() =>
+  import('./components/studio/TryOnQueueBar').then((m) => ({
+    default: m.TryOnQueueBar,
+  })),
+);
+const ModalSheet = lazy(() =>
+  import('./components/layout/ModalSheet').then((m) => ({
+    default: m.ModalSheet,
+  })),
+);
 
 const TAB_TITLES: Record<AppTab, string> = {
   closet: 'CLOSET',
@@ -61,6 +73,25 @@ function WorkspaceSkeleton() {
   );
 }
 
+const IDLE_TRYON_STATE: TryOnQueueState = {
+  status: 'idle',
+  label: '',
+  spaceId: '',
+  startedAt: 0,
+};
+
+function TryOnResultPreview({ blob, label }: { blob: Blob; label: string }) {
+  const url = useBlobUrl(blob);
+  if (!url) {
+    return null;
+  }
+  return (
+    <div className="bg-cyclorama flex aspect-[420/640] max-h-[65vh] items-center justify-center border border-[var(--border-hairline)] p-2">
+      <img src={url} alt={label} className="max-h-full max-w-full object-contain" />
+    </div>
+  );
+}
+
 export function App() {
   const [activeTab, setActiveTab] = useState<AppTab>('closet');
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -71,6 +102,80 @@ export function App() {
     null,
   );
   const [studioSessionKey, setStudioSessionKey] = useState(0);
+  const [tryOnState, setTryOnState] = useState<TryOnQueueState>(IDLE_TRYON_STATE);
+  const [tryOnPreviewOpen, setTryOnPreviewOpen] = useState(false);
+  const tryOnAbortRef = useRef<AbortController | null>(null);
+
+  const handleStartTryOn = useCallback(
+    (payload: {
+      label: string;
+      personBlob: Blob;
+      garmentBlob: Blob;
+      garmentDescription: string;
+      outfitId?: string;
+    }) => {
+      tryOnAbortRef.current?.abort();
+      const controller = new AbortController();
+      tryOnAbortRef.current = controller;
+
+      setTryOnPreviewOpen(false);
+      setTryOnState({
+        status: 'running',
+        label: payload.label,
+        spaceId: 'menghubungkan...',
+        startedAt: Date.now(),
+        ...(payload.outfitId ? { outfitId: payload.outfitId } : null),
+      });
+
+      void (async () => {
+        const { runTryOnJob } = await import('./engine/tryOnClient');
+        const result = await runTryOnJob({
+          personBlob: payload.personBlob,
+          garmentBlob: payload.garmentBlob,
+          garmentDescription: payload.garmentDescription,
+          signal: controller.signal,
+          onProgress: (update) => {
+            setTryOnState((prev) =>
+              prev.status === 'running' ? { ...prev, spaceId: update.spaceId } : prev,
+            );
+          },
+        });
+
+        if (result.status === 'cache_hit' || result.status === 'rendered') {
+          if (payload.outfitId) {
+            await db.outfits.update(payload.outfitId, {
+              tryOnResultBlob: result.resultBlob,
+            });
+          }
+          setTryOnState({
+            status: 'done',
+            label: payload.label,
+            spaceId: result.spaceId,
+            startedAt: Date.now(),
+            resultBlob: result.resultBlob,
+            ...(payload.outfitId ? { outfitId: payload.outfitId } : null),
+          });
+        } else if (result.status === 'cancelled') {
+          setTryOnState({
+            status: 'cancelled',
+            label: payload.label,
+            spaceId: '',
+            startedAt: Date.now(),
+            message: result.message,
+          });
+        } else if (result.status === 'fallback') {
+          setTryOnState({
+            status: 'fallback',
+            label: payload.label,
+            spaceId: '',
+            startedAt: Date.now(),
+            message: result.message,
+          });
+        }
+      })();
+    },
+    [],
+  );
 
   const profileQuery = useLiveQuery(async () => {
     const record = await db.profile.get('me');
@@ -113,6 +218,30 @@ export function App() {
           onOpenCommandPalette={() => {
             setPaletteOpen(true);
           }}
+          overlay={
+            tryOnState.status !== 'idle' ? (
+              <Suspense fallback={null}>
+                <TryOnQueueBar
+                  state={tryOnState}
+                  onCancel={() => {
+                    tryOnAbortRef.current?.abort();
+                    tryOnAbortRef.current = null;
+                    setTryOnState((prev) => ({
+                      ...prev,
+                      status: 'cancelled',
+                      message: 'Proses AI Try-On dibatalkan.',
+                    }));
+                  }}
+                  onDismiss={() => {
+                    setTryOnState(IDLE_TRYON_STATE);
+                  }}
+                  onViewResult={() => {
+                    setTryOnPreviewOpen(true);
+                  }}
+                />
+              </Suspense>
+            ) : null
+          }
         >
           <TabErrorBoundary tabLabel={TAB_TITLES[activeTab]} resetKey={activeTab}>
             <Suspense fallback={<WorkspaceSkeleton />}>
@@ -141,6 +270,7 @@ export function App() {
                   profile={profile}
                   initialItem={studioSeedItem}
                   initialLayers={studioSeedLayers}
+                  onStartTryOn={handleStartTryOn}
                 />
               )}
 
@@ -172,6 +302,7 @@ export function App() {
                   onGoStudio={() => {
                     setActiveTab('studio');
                   }}
+                  onStartTryOn={handleStartTryOn}
                 />
               )}
 
@@ -201,6 +332,21 @@ export function App() {
               }
             }}
           />
+        </Suspense>
+      )}
+      {tryOnPreviewOpen && tryOnState.resultBlob && (
+        <Suspense fallback={null}>
+          <ModalSheet
+            open={tryOnPreviewOpen}
+            title={`AI Try-On · ${tryOnState.label}`}
+            subtitle={`SOURCE: ${tryOnState.spaceId.toUpperCase()} · LOCAL CACHE`}
+            onClose={() => {
+              setTryOnPreviewOpen(false);
+            }}
+            maxWidthClass="max-w-md"
+          >
+            <TryOnResultPreview blob={tryOnState.resultBlob} label={tryOnState.label} />
+          </ModalSheet>
         </Suspense>
       )}
     </>

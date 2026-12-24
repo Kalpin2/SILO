@@ -12,6 +12,7 @@ export interface AppShellProps {
   activeTab: AppTab;
   onSelectTab: (tab: AppTab) => void;
   onOpenCommandPalette: () => void;
+  overlay?: ReactNode;
   children: ReactNode;
 }
 
@@ -38,6 +39,7 @@ export function AppShell({
   activeTab,
   onSelectTab,
   onOpenCommandPalette,
+  overlay,
   children,
 }: AppShellProps) {
   const primaryActive: PrimaryTab = activeTab === 'profile' ? 'closet' : activeTab;
@@ -113,6 +115,8 @@ export function AppShell({
       <main className="mx-auto max-w-7xl px-3 py-4 pb-24 sm:px-4 md:py-6 md:pb-10">
         {children}
       </main>
+
+      {overlay}
 
       {!isDesktopNav && (
         <nav

@@ -1,4 +1,4 @@
-import { Download, Heart, Layers, Trash2 } from 'lucide-react';
+import { Download, Heart, Layers, Sparkles, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import type { SavedOutfit, UserProfile, WardrobeItem } from '../../db/schema';
 import { db } from '../../db/schema';
@@ -12,6 +12,13 @@ export interface LookDetailModalProps {
   itemsById: ReadonlyMap<string, WardrobeItem>;
   onClose: () => void;
   onEditInStudio: (look: SavedOutfit) => void;
+  onStartTryOn?: (payload: {
+    label: string;
+    personBlob: Blob;
+    garmentBlob: Blob;
+    garmentDescription: string;
+    outfitId?: string;
+  }) => void;
 }
 
 export function LookDetailModal({
@@ -20,6 +27,7 @@ export function LookDetailModal({
   itemsById,
   onClose,
   onEditInStudio,
+  onStartTryOn,
 }: LookDetailModalProps) {
   const [previewMode, setPreviewMode] = useState<'2d' | 'ai'>('2d');
   const [exporting, setExporting] = useState(false);
@@ -158,6 +166,34 @@ export function LookDetailModal({
               <Layers className="h-4 w-4" strokeWidth={1.5} />
               <span>Edit di Studio</span>
             </button>
+
+            {onStartTryOn && (
+              <button
+                type="button"
+                onClick={() => {
+                  const sorted = [...look.layers].sort((a, b) => b.zIndex - a.zIndex);
+                  const primaryLayer =
+                    sorted.find((l) => l.slot === 'outer' || l.slot === 'mid' || l.slot === 'inner') ??
+                    sorted[0];
+                  const garmentItem = primaryLayer ? itemsById.get(primaryLayer.itemId) : undefined;
+                  if (!garmentItem) {
+                    return;
+                  }
+                  onStartTryOn({
+                    label: look.name,
+                    personBlob: look.compositePreviewBlob,
+                    garmentBlob: garmentItem.imageBlob,
+                    garmentDescription: garmentItem.name,
+                    outfitId: look.id,
+                  });
+                  onClose();
+                }}
+                className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[var(--radius-sharp)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+              >
+                <Sparkles className="h-4 w-4" strokeWidth={1.5} />
+                <span>Render Realistic AI</span>
+              </button>
+            )}
 
             <button
               type="button"

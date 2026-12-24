@@ -54,11 +54,11 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,png,svg,ico,woff2}'],
-        globIgnores: ['**/ort*', '**/tesseract*'],
+        globIgnores: ['**/ort*', '**/tesseract*', '**/gradio*'],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         runtimeCaching: [
           {
-            urlPattern: /\/assets\/(?:ort|tesseract).*\.(?:m?js)$/i,
+            urlPattern: /\/assets\/(?:ort|tesseract|gradio).*\.(?:m?js)$/i,
             handler: 'CacheFirst',
             options: {
               cacheName: 'silo-lazy-ml-chunks',
@@ -100,6 +100,9 @@ export default defineConfig({
         manualChunks(id) {
           if (id.includes('node_modules/tesseract.js')) {
             return 'tesseract-ocr';
+          }
+          if (id.includes('node_modules/@gradio/client')) {
+            return 'gradio-client';
           }
           return undefined;
         },

@@ -5,6 +5,7 @@ import {
   RotateCcw,
   Save,
   Scissors,
+  Sparkles,
   Undo2,
 } from 'lucide-react';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
@@ -17,6 +18,7 @@ import type {
   WardrobeItem,
 } from '../../db/schema';
 import { db } from '../../db/schema';
+import { renderOutfitThumbnailBlob } from '../../engine/lookbookExporter';
 import {
   canRedo,
   canUndo,
@@ -48,6 +50,12 @@ export interface StudioViewProps {
   onRequestSaveModal?: (payload: {
     layers: Array<OutfitLayerPlacement>;
     hairConfig: HairConfig;
+  }) => void;
+  onStartTryOn?: (payload: {
+    label: string;
+    personBlob: Blob;
+    garmentBlob: Blob;
+    garmentDescription: string;
   }) => void;
 }
 
@@ -120,6 +128,7 @@ export function StudioView({
   initialItem = null,
   initialLayers = null,
   onRequestSaveModal,
+  onStartTryOn,
 }: StudioViewProps) {
   const items = useLiveQuery(
     () => db.items.orderBy('createdAt').reverse().toArray(),
@@ -443,21 +452,60 @@ export function StudioView({
           </button>
         </div>
 
-        <button
-          type="button"
-          disabled={current.layers.length === 0}
-          onClick={() => {
-            setSaveModalOpen(true);
-            onRequestSaveModal?.({
-              layers: current.layers,
-              hairConfig: current.hairConfig,
-            });
-          }}
-          className="inline-flex min-h-[40px] items-center gap-2 rounded-[var(--radius-sharp)] border border-[var(--border-strong)] bg-[var(--text-primary)] px-4 text-xs font-medium text-white disabled:opacity-40"
-        >
-          <Save className="h-4 w-4" strokeWidth={1.5} />
-          <span>Simpan Look</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-1.5">
+          {onStartTryOn && (
+            <button
+              type="button"
+              disabled={current.layers.length === 0}
+              onClick={() => {
+                void (async () => {
+                  const sorted = [...current.layers].sort((a, b) => b.zIndex - a.zIndex);
+                  const primaryLayer =
+                    sorted.find(
+                      (l) => l.slot === 'outer' || l.slot === 'mid' || l.slot === 'inner',
+                    ) ?? sorted[0];
+                  const garmentItem = primaryLayer
+                    ? itemsById.get(primaryLayer.itemId)
+                    : undefined;
+                  if (!garmentItem) {
+                    return;
+                  }
+                  const personBlob = await renderOutfitThumbnailBlob(
+                    profile,
+                    current.layers,
+                    current.hairConfig,
+                    itemsById,
+                  );
+                  onStartTryOn({
+                    label: garmentItem.name,
+                    personBlob,
+                    garmentBlob: garmentItem.imageBlob,
+                    garmentDescription: garmentItem.name,
+                  });
+                })();
+              }}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[var(--radius-sharp)] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)] disabled:opacity-40"
+            >
+              <Sparkles className="h-3.5 w-3.5" strokeWidth={1.5} />
+              <span>Render Realistic AI</span>
+            </button>
+          )}
+          <button
+            type="button"
+            disabled={current.layers.length === 0}
+            onClick={() => {
+              setSaveModalOpen(true);
+              onRequestSaveModal?.({
+                layers: current.layers,
+                hairConfig: current.hairConfig,
+              });
+            }}
+            className="inline-flex min-h-[40px] items-center gap-2 rounded-[var(--radius-sharp)] border border-[var(--border-strong)] bg-[var(--text-primary)] px-4 text-xs font-medium text-white disabled:opacity-40"
+          >
+            <Save className="h-4 w-4" strokeWidth={1.5} />
+            <span>Simpan Look</span>
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">

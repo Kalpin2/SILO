@@ -20,6 +20,13 @@ export interface LooksViewProps {
   profile: UserProfile;
   onEditInStudio: (look: SavedOutfit) => void;
   onGoStudio: () => void;
+  onStartTryOn?: (payload: {
+    label: string;
+    personBlob: Blob;
+    garmentBlob: Blob;
+    garmentDescription: string;
+    outfitId?: string;
+  }) => void;
 }
 
 type ViewMode = 'runway' | 'grid';
@@ -88,7 +95,12 @@ function SavedLookGridCard({
   );
 }
 
-export function LooksView({ profile, onEditInStudio, onGoStudio }: LooksViewProps) {
+export function LooksView({
+  profile,
+  onEditInStudio,
+  onGoStudio,
+  onStartTryOn,
+}: LooksViewProps) {
   const [viewMode, setViewMode] = useState<ViewMode>('runway');
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [selectedIds, setSelectedIds] = useState<Array<string>>([]);
@@ -300,6 +312,7 @@ export function LooksView({ profile, onEditInStudio, onGoStudio }: LooksViewProp
               setDetailLookId(null);
             }}
             onEditInStudio={onEditInStudio}
+            {...(onStartTryOn ? { onStartTryOn } : {})}
           />
         </Suspense>
       )}

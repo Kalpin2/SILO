@@ -1,4 +1,4 @@
-import { Check, Eye, Loader2, Sparkles, Volume2, VolumeX, X } from 'lucide-react';
+import { Check, ChevronDown, ChevronUp, Eye, Loader2, Sparkles, Volume2, VolumeX, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { ambientAudio } from '../../engine/ambientAudio';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
@@ -39,6 +39,7 @@ export function TryOnQueueBar({
 }: TryOnQueueBarProps) {
   const isDesktop = useMediaQuery('(min-width: 768px)');
   const [musicOn, setMusicOn] = useState(false);
+  const [minimized, setMinimized] = useState(false);
   const [elapsedSec, setElapsedSec] = useState(0);
 
   useEffect(() => {
@@ -71,15 +72,59 @@ export function TryOnQueueBar({
     setMusicOn(next);
   };
 
+  if (minimized && state.status === 'running') {
+    return (
+      <aside
+        aria-live="polite"
+        data-tryon-queue-bar="true"
+        data-minimized="true"
+        className="fixed right-3 bottom-16 left-3 z-40 mx-auto flex h-11 max-w-md items-center justify-between gap-2 border border-[var(--border-strong)] bg-white px-2.5 md:bottom-4"
+      >
+        <div className="flex min-w-0 items-center gap-2">
+          <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-[var(--text-primary)]" strokeWidth={1.5} />
+          <span className="font-mono-spec truncate text-[10px] font-semibold text-[var(--text-primary)]">
+            AI TRY-ON · {formatElapsed(elapsedSec)}
+          </span>
+        </div>
+        <div className="flex shrink-0 items-center gap-1">
+          <button
+            type="button"
+            onClick={handleToggleAudio}
+            aria-label={musicOn ? 'Matikan musik Lo-Fi' : 'Nyalakan musik Lo-Fi'}
+            className={`flex h-8 w-8 items-center justify-center rounded-[var(--radius-sharp)] border ${
+              musicOn
+                ? 'border-[var(--border-strong)] bg-[var(--text-primary)] text-white'
+                : 'border-[var(--border-hairline)] bg-white text-[var(--text-secondary)]'
+            }`}
+          >
+            {musicOn ? <Volume2 className="h-3.5 w-3.5" strokeWidth={1.5} /> : <VolumeX className="h-3.5 w-3.5" strokeWidth={1.5} />}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMinimized(false);
+            }}
+            aria-label="Perluas bar AI Try-On"
+            className="inline-flex h-8 items-center gap-1 rounded-[var(--radius-sharp)] border border-[var(--border-hairline)] bg-white px-2 font-mono-spec text-[9px] text-[var(--text-primary)]"
+          >
+            <ChevronUp className="h-3.5 w-3.5" strokeWidth={1.5} />
+            <span>BUKA</span>
+          </button>
+        </div>
+      </aside>
+    );
+  }
+
   return (
     <aside
       aria-live="polite"
       data-tryon-queue-bar="true"
-      className="fixed right-3 bottom-16 left-3 z-40 mx-auto max-w-2xl border border-[var(--border-strong)] bg-white p-3 md:bottom-4"
+      data-minimized="false"
+      className="fixed right-3 bottom-16 left-3 z-40 mx-auto max-w-2xl border border-[var(--border-strong)] bg-white p-2.5 md:bottom-4 md:p-3"
     >
-      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
-        <div className="flex min-w-0 flex-1 items-start gap-2.5">
-          <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center bg-[var(--text-primary)] text-white">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
+        <div className="flex min-w-0 flex-1 items-start gap-2">
+          <div className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center bg-[var(--text-primary)] text-white md:h-7 md:w-7">
             {state.status === 'running' ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" strokeWidth={1.5} />
             ) : state.status === 'done' ? (
@@ -89,20 +134,20 @@ export function TryOnQueueBar({
             )}
           </div>
 
-          <div className="min-w-0 flex-1 space-y-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono-spec text-[10px] font-semibold text-[var(--text-primary)]">
+          <div className="min-w-0 flex-1 space-y-0.5">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+              <span className="font-mono-spec truncate text-[10px] font-semibold text-[var(--text-primary)]">
                 AI TRY-ON · {state.label.toUpperCase()}
               </span>
               {state.status === 'running' && (
-                <span className="font-mono-spec text-[10px] text-[var(--text-muted)]">
+                <span className="font-mono-spec text-[9px] text-[var(--text-muted)]">
                   {formatElapsed(elapsedSec)} · {state.spaceId}
                 </span>
               )}
             </div>
 
             {state.status === 'running' && (
-              <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+              <p className="text-[11px] leading-snug text-[var(--text-secondary)] md:text-xs">
                 {isDesktop ? DESKTOP_WAITING_COPY : MOBILE_WAITING_COPY}
               </p>
             )}
@@ -128,7 +173,7 @@ export function TryOnQueueBar({
                 type="button"
                 onClick={handleToggleAudio}
                 aria-label={musicOn ? 'Matikan musik Lo-Fi' : 'Nyalakan musik Lo-Fi'}
-                className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-[var(--radius-sharp)] border px-2.5 font-mono-spec text-[10px] ${
+                className={`inline-flex min-h-[34px] items-center gap-1 rounded-[var(--radius-sharp)] border px-2 font-mono-spec text-[10px] ${
                   musicOn
                     ? 'border-[var(--border-strong)] bg-[var(--text-primary)] text-white'
                     : 'border-[var(--border-hairline)] bg-white text-[var(--text-secondary)]'
@@ -144,11 +189,23 @@ export function TryOnQueueBar({
               <button
                 type="button"
                 onClick={() => {
+                  setMinimized(true);
+                }}
+                aria-label="Perkecil bar AI Try-On"
+                className="inline-flex min-h-[34px] items-center gap-1 rounded-[var(--radius-sharp)] border border-[var(--border-hairline)] bg-white px-2 font-mono-spec text-[10px] text-[var(--text-secondary)] hover:border-[var(--border-strong)]"
+              >
+                <ChevronDown className="h-3.5 w-3.5" strokeWidth={1.5} />
+                <span>RINGKAS</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
                   ambientAudio.stop();
                   setMusicOn(false);
+                  setMinimized(false);
                   onCancel();
                 }}
-                className="inline-flex min-h-[36px] items-center gap-1 rounded-[var(--radius-sharp)] border border-[var(--border-hairline)] bg-white px-2.5 font-mono-spec text-[10px] text-[var(--text-secondary)] hover:border-[var(--border-strong)]"
+                className="inline-flex min-h-[34px] items-center gap-1 rounded-[var(--radius-sharp)] border border-[var(--border-hairline)] bg-white px-2 font-mono-spec text-[10px] text-[var(--text-secondary)] hover:border-[var(--border-strong)]"
               >
                 <X className="h-3.5 w-3.5" strokeWidth={1.5} />
                 <span>BATAL</span>

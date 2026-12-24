@@ -152,7 +152,7 @@ Follow `AGENTS.md` and `ENGINEERING_STANDARDS.md`: zero useless comments, proper
 
 ## Phase 6 — Weedkiller Pass, Code Deletion & Multi-Persona Playwright QA Release Gate
 
-- [ ] **T6.1 — No-Comments Weedkiller & Delete-Half-the-Codebase Sweep**
+- [x] **T6.1 — No-Comments Weedkiller & Delete-Half-the-Codebase Sweep**
   - **Target files:** All `src/**/*.{ts,tsx}`
   - **Implementation:** Scan every comment in `src/`. Delete all comments except justified `// QUIRK(...)` and `// INVARIANT(...)`. Refactor any workaround from first principles with a permanent `fast-check` property test. Prune dead exports, redundant hooks, duplicate transforms, and unused CSS classes.
   - **Verify:** `npm run verify` passes; grep confirms zero `HACK`, `TODO`, or narration comments remain.

@@ -100,7 +100,7 @@ Follow `AGENTS.md` and `ENGINEERING_STANDARDS.md`: zero useless comments, proper
   - **Implementation:** Implement immutable 30-step ring buffer (`pushState`, `undo`, `redo`) and A/B snapshot manager. Prove ring bound, undo/redo symmetry, redo-branch truncation on new push, and snapshot immutability via `fast-check`.
   - **Verify:** `npm run verify` passes.
 
-- [ ] **T3.2 — Build Cyclorama Stage, 6-Tier Layering, Ref-Driven Drag & A/B Split-Curtain Compare**
+- [x] **T3.2 — Build Cyclorama Stage, 6-Tier Layering, Ref-Driven Drag & A/B Split-Curtain Compare**
   - **Target files:** `src/components/studio/OutfitCanvas.tsx`, `src/components/studio/LayerStackPanel.tsx`, `src/components/studio/StudioView.tsx`
   - **Implementation:** Render `<ParametricAvatar />` with 6 garment tiers sandwiched between back/front hair, `220ms` fabric settle, per-layer PNG drop-shadow, ref-driven pointer drag with magnetic snap guides + optional `navigator.vibrate(8)`, `<OpticalRangeSlider />` for Scale, CSS rotate, flipX, `Naik/Turun Layer` (tuck-in), quick `HairPickerPanel`, `Cmd+Z`/`Cmd+Shift+Z` Undo/Redo, `[`/`]` keyboard z-index nudge, and draggable `1px` vertical **A/B Split-Curtain Compare** (`clip-path` ref-driven at 60fps). Responsive 3-column desktop and stage+expandable sheet `375px` mobile.
   - **Verify:** `npm run verify` passes; dragging A/B curtain and tuck-in layering hold 60fps on desktop and mobile.

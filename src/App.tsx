@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { lazy, Suspense, useCallback, useState } from 'react';
 import type { AppTab } from './components/layout/AppShell';
 import { TabErrorBoundary } from './components/layout/TabErrorBoundary';
+import type { WardrobeItem } from './db/schema';
 import { db } from './db/schema';
 import { useGlobalShortcuts } from './hooks/useGlobalShortcuts';
 
@@ -23,6 +24,11 @@ const CommandPalette = lazy(() =>
 const ClosetView = lazy(() =>
   import('./components/closet/ClosetView').then((m) => ({
     default: m.ClosetView,
+  })),
+);
+const StudioView = lazy(() =>
+  import('./components/studio/StudioView').then((m) => ({
+    default: m.StudioView,
   })),
 );
 const TabWorkspacePreview = lazy(() =>
@@ -49,6 +55,7 @@ export function App() {
   const [activeTab, setActiveTab] = useState<AppTab>('closet');
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [importerOpen, setImporterOpen] = useState(false);
+  const [studioSeedItem, setStudioSeedItem] = useState<WardrobeItem | null>(null);
 
   const profileQuery = useLiveQuery(async () => {
     const record = await db.profile.get('me');
@@ -104,9 +111,15 @@ export function App() {
                   onCloseImporter={() => {
                     setImporterOpen(false);
                   }}
-                  onTryInStudio={() => {
+                  onTryInStudio={(item) => {
+                    setStudioSeedItem(item);
                     setActiveTab('studio');
                   }}
+                />
+              ) : activeTab === 'studio' ? (
+                <StudioView
+                  profile={profile}
+                  initialItem={studioSeedItem}
                 />
               ) : (
                 <TabWorkspacePreview tab={activeTab} profile={profile} />

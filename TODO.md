@@ -157,7 +157,7 @@ Follow `AGENTS.md` and `ENGINEERING_STANDARDS.md`: zero useless comments, proper
   - **Implementation:** Scan every comment in `src/`. Delete all comments except justified `// QUIRK(...)` and `// INVARIANT(...)`. Refactor any workaround from first principles with a permanent `fast-check` property test. Prune dead exports, redundant hooks, duplicate transforms, and unused CSS classes.
   - **Verify:** `npm run verify` passes; grep confirms zero `HACK`, `TODO`, or narration comments remain.
 
-- [ ] **T6.2 — Full Multi-Persona Playwright QA & Cloudflare Pages Release Audit**
+- [x] **T6.2 — Full Multi-Persona Playwright QA & Cloudflare Pages Release Audit**
   - **Target files:** `TESTING_AND_QA.md` checklist, `dist/`
   - **Implementation:** Execute the full matrix in `TESTING_AND_QA.md` against `npm run build && npx vite preview`: `desktop_1280`, `mobile_375`, `zoom_200`, `reduced_motion` + simulated `webglcontextlost`, offline PWA reload, Marketplace Size Chart paste stress, Runway `<= 5` DOM node check, WebGL2 `<= 2` context check, and `scripts/check-dist-size.mjs` (`< 180 KB` gzipped initial JS, `< 20 MiB` per file, zero ML blobs). Fix any defect by adding a backing property test first.
   - **Verify:** `npm run verify` exits `0` and every box in `TESTING_AND_QA.md` passes cleanly.

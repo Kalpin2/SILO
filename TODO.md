@@ -23,7 +23,7 @@ Follow `AGENTS.md` and `ENGINEERING_STANDARDS.md`: zero useless comments, proper
   - **Implementation:** Implement locked color, elevation, monochrome optical glass, cyclorama, single-render SVG micro-grain, sharp radius, and `prefers-reduced-motion` CSS from `DESIGN_SYSTEM.md`. Build ref-counted `WeakMap` `useBlobUrl(blob)` hook preventing ObjectURL leaks.
   - **Verify:** `npm run verify` passes.
 
-- [ ] **T0.4 — Build Selective Monochrome Liquid Glass Controls (`OpticalGlassTabs`, `OpticalRangeSlider`)**
+- [x] **T0.4 — Build Selective Monochrome Liquid Glass Controls (`OpticalGlassTabs`, `OpticalRangeSlider`)**
   - **Target files:** `src/components/optical/opticalBudget.ts`, `src/components/optical/OpticalGlassTabs.tsx`, `src/components/optical/OpticalRangeSlider.tsx`
   - **Implementation:** Build global WebGL2 context budget manager (`MAX_WEBGL_LENSES = 2`) with `webglcontextlost`, software-renderer, and `prefers-reduced-motion` detection. Implement monochrome SILO-recolored `<OpticalGlassTabs />` (gliding optical magnification pill over crisp labels) and `<OpticalRangeSlider />` (tactile clear loupe thumb over `#0D0D0D`/`#E2E2DD` track) with seamless zero-error CSS specular-rim fallback.
   - **Verify:** `npm run verify` passes; simulating `webglcontextlost` falls back to CSS without console errors; live WebGL2 contexts never exceed `2`.

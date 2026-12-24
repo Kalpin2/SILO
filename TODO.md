@@ -13,7 +13,7 @@ Follow `AGENTS.md` and `ENGINEERING_STANDARDS.md`: zero useless comments, proper
   - **Implementation:** Initialize Vite React-TS app with `vite-plugin-pwa` (offline App Shell caching, `display: standalone`, theme `#FFFFFF`). Install runtime deps (`tailwindcss`, `lucide-react`, `framer-motion`, `dexie`, `dexie-react-hooks`, `react-easy-crop`, `@imgly/background-removal`, `browser-image-compression`, `fflate`, `@gradio/client`, `tesseract.js`). Enable `strict`, `noUncheckedIndexedAccess`, and `exactOptionalPropertyTypes`. Load Google Fonts (`Instrument Serif`, `Plus Jakarta Sans`, `IBM Plex Mono`) in `index.html`. Create `public/_redirects` (`/* /index.html 200`) and `scripts/check-dist-size.mjs` enforcing `< 20 MiB` per file, `< 180 KB` gzipped initial JS chunk, and zero `.onnx/.wasm/.traineddata` in `dist/`.
   - **Verify:** `npm run build` succeeds and passes `check-dist-size.mjs`.
 
-- [ ] **T0.2 — Configure `@cloudflare/oxlint-config`, `vitest` & `fast-check`**
+- [x] **T0.2 — Configure `@cloudflare/oxlint-config`, `vitest` & `fast-check`**
   - **Target files:** `oxlint.config.ts`, `vite.config.ts`, `package.json`
   - **Implementation:** Install devDeps `@cloudflare/oxlint-config`, `oxlint@^1.97.0`, `tsrs@^7.1.0`, `vitest`, `fast-check`, `@playwright/test`. Write `oxlint.config.ts` per `ARCHITECTURE.md` and configure `lint`, `typecheck`, `test`, `build`, and `verify` scripts.
   - **Verify:** `npm run verify` exits `0`.

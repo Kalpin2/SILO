@@ -77,7 +77,7 @@ export function TryOnQueueBar({
       data-tryon-queue-bar="true"
       className="fixed right-3 bottom-16 left-3 z-40 mx-auto max-w-2xl border border-[var(--border-strong)] bg-white p-3 md:bottom-4"
     >
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
         <div className="flex min-w-0 flex-1 items-start gap-2.5">
           <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center bg-[var(--text-primary)] text-white">
             {state.status === 'running' ? (

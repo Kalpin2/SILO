@@ -129,7 +129,7 @@ Follow `AGENTS.md` and `ENGINEERING_STANDARDS.md`: zero useless comments, proper
   - **Implementation:** Build single windowed Runway component supporting touch swipe, pointer drag, `←`/`→` keyboard arrows, `Space` pin toggle, separate Desktop/Mobile mode selector popover (`3D Ring`, `Catwalk Cinema`, `Classic Queue` persisted in `db.profile`), numbered pins (`1, 2, 3`) on active center look only, and `"IN THIS LOOK — N PIECES"` panel with synchronized pin highlight and direct `Cek Size` button opening `SizeAdvisorPanel`.
   - **Verify:** `npm run verify` passes; max 5 look nodes mounted even with 15+ outfits.
 
-- [ ] **T4.4 — Wire `FOR YOU`, `LOOKS` (Runway + Grid + Contact Sheet) & `PROFILE` Views**
+- [x] **T4.4 — Wire `FOR YOU`, `LOOKS` (Runway + Grid + Contact Sheet) & `PROFILE` Views**
   - **Target files:** `src/components/recommend/ForYouView.tsx`, `src/components/looks/LooksView.tsx`, `src/components/looks/LookDetailModal.tsx`, `src/components/profile/ProfileView.tsx`
   - **Implementation:** Wire `FOR YOU` with Runway default + optical `Runway | Grid` toggle, occasion/layering/wishlist filters, `Acak Lagi` (`R`), `% MATCH`, concrete reasons, and `Edit di Studio`/`Simpan`/`Skip`. Wire `LOOKS` with Runway default + `Grid` toggle, occasion/favorite filters, multi-select `Export 2x2 Contact Sheet`, and `LookDetailModal` (`Edit`, `Download Card PNG`, `AI vs 2D`, `Hapus`). Wire `PROFILE` to edit gender/body zones/hair/styles/Runway modes, display live `navigator.storage.estimate()` usage bar, 1-click Try-On cache purge, and memory reset.
   - **Verify:** `npm run verify` passes.

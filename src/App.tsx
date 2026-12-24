@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { lazy, Suspense, useCallback, useState } from 'react';
 import type { AppTab } from './components/layout/AppShell';
 import { TabErrorBoundary } from './components/layout/TabErrorBoundary';
-import type { WardrobeItem } from './db/schema';
+import type { OutfitLayerPlacement, WardrobeItem } from './db/schema';
 import { db } from './db/schema';
 import { useGlobalShortcuts } from './hooks/useGlobalShortcuts';
 
@@ -31,9 +31,19 @@ const StudioView = lazy(() =>
     default: m.StudioView,
   })),
 );
-const TabWorkspacePreview = lazy(() =>
-  import('./components/layout/TabWorkspacePreview').then((m) => ({
-    default: m.TabWorkspacePreview,
+const ForYouView = lazy(() =>
+  import('./components/recommend/ForYouView').then((m) => ({
+    default: m.ForYouView,
+  })),
+);
+const LooksView = lazy(() =>
+  import('./components/looks/LooksView').then((m) => ({
+    default: m.LooksView,
+  })),
+);
+const ProfileView = lazy(() =>
+  import('./components/profile/ProfileView').then((m) => ({
+    default: m.ProfileView,
   })),
 );
 
@@ -55,7 +65,12 @@ export function App() {
   const [activeTab, setActiveTab] = useState<AppTab>('closet');
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [importerOpen, setImporterOpen] = useState(false);
+  const [shuffleToken, setShuffleToken] = useState(0);
   const [studioSeedItem, setStudioSeedItem] = useState<WardrobeItem | null>(null);
+  const [studioSeedLayers, setStudioSeedLayers] = useState<Array<OutfitLayerPlacement> | null>(
+    null,
+  );
+  const [studioSessionKey, setStudioSessionKey] = useState(0);
 
   const profileQuery = useLiveQuery(async () => {
     const record = await db.profile.get('me');
@@ -101,7 +116,7 @@ export function App() {
         >
           <TabErrorBoundary tabLabel={TAB_TITLES[activeTab]} resetKey={activeTab}>
             <Suspense fallback={<WorkspaceSkeleton />}>
-              {activeTab === 'closet' ? (
+              {activeTab === 'closet' && (
                 <ClosetView
                   profile={profile}
                   importerOpen={importerOpen}
@@ -113,17 +128,54 @@ export function App() {
                   }}
                   onTryInStudio={(item) => {
                     setStudioSeedItem(item);
+                    setStudioSeedLayers(null);
+                    setStudioSessionKey((prev) => prev + 1);
                     setActiveTab('studio');
                   }}
                 />
-              ) : activeTab === 'studio' ? (
+              )}
+
+              {activeTab === 'studio' && (
                 <StudioView
+                  key={studioSessionKey}
                   profile={profile}
                   initialItem={studioSeedItem}
+                  initialLayers={studioSeedLayers}
                 />
-              ) : (
-                <TabWorkspacePreview tab={activeTab} profile={profile} />
               )}
+
+              {activeTab === 'foryou' && (
+                <ForYouView
+                  profile={profile}
+                  shuffleToken={shuffleToken}
+                  onEditInStudio={(layers) => {
+                    setStudioSeedItem(null);
+                    setStudioSeedLayers(layers);
+                    setStudioSessionKey((prev) => prev + 1);
+                    setActiveTab('studio');
+                  }}
+                  onGoCloset={() => {
+                    setActiveTab('closet');
+                  }}
+                />
+              )}
+
+              {activeTab === 'looks' && (
+                <LooksView
+                  profile={profile}
+                  onEditInStudio={(look) => {
+                    setStudioSeedItem(null);
+                    setStudioSeedLayers(look.layers);
+                    setStudioSessionKey((prev) => prev + 1);
+                    setActiveTab('studio');
+                  }}
+                  onGoStudio={() => {
+                    setActiveTab('studio');
+                  }}
+                />
+              )}
+
+              {activeTab === 'profile' && <ProfileView profile={profile} />}
             </Suspense>
           </TabErrorBoundary>
         </AppShell>
@@ -143,6 +195,7 @@ export function App() {
                 setImporterOpen(true);
               } else if (action === 'shuffle_outfit') {
                 setActiveTab('foryou');
+                setShuffleToken((prev) => prev + 1);
               } else {
                 setActiveTab('profile');
               }

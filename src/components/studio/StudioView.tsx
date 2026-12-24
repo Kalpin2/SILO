@@ -44,6 +44,7 @@ const SaveOutfitModal = lazy(() =>
 export interface StudioViewProps {
   profile: UserProfile;
   initialItem?: WardrobeItem | null;
+  initialLayers?: ReadonlyArray<OutfitLayerPlacement> | null;
   onRequestSaveModal?: (payload: {
     layers: Array<OutfitLayerPlacement>;
     hairConfig: HairConfig;
@@ -117,6 +118,7 @@ function createPlacement(item: WardrobeItem): OutfitLayerPlacement {
 export function StudioView({
   profile,
   initialItem = null,
+  initialLayers = null,
   onRequestSaveModal,
 }: StudioViewProps) {
   const items = useLiveQuery(
@@ -127,12 +129,17 @@ export function StudioView({
 
   const [history, setHistory] = useState(() =>
     createStudioHistory({
-      layers: initialItem ? [createPlacement(initialItem)] : [],
+      layers:
+        initialLayers && initialLayers.length > 0
+          ? initialLayers.map((l) => ({ ...l }))
+          : initialItem
+            ? [createPlacement(initialItem)]
+            : [],
       hairConfig: profile.hairConfig,
     }),
   );
   const [selectedItemId, setSelectedItemId] = useState<string | null>(
-    initialItem?.id ?? null,
+    initialLayers?.[0]?.itemId ?? initialItem?.id ?? null,
   );
   const [pickerSlot, setPickerSlot] = useState<'all' | LayerSlot>('all');
   const [hairModalOpen, setHairModalOpen] = useState(false);

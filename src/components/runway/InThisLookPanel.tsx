@@ -68,52 +68,51 @@ function PieceRow({
         {url && <img src={url} alt={item.name} className="max-h-full max-w-full object-contain" />}
       </div>
 
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-1.5">
-          <span
-            className={`font-mono-spec px-1 py-0.5 text-[8px] text-white ${
-              isWishlist ? 'bg-[var(--accent-wishlist)]' : 'bg-[var(--accent-owned)]'
-            }`}
-          >
-            {isWishlist ? 'WISHLIST' : 'OWNED'}
-          </span>
-          <span className="font-mono-spec text-[9px] text-[var(--text-muted)]">
-            {LAYER_SLOT_LABELS[item.layerSlot]}
-          </span>
+      <div className="min-w-0 flex-1 space-y-1">
+        <div className="flex items-center justify-between gap-1.5">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <span
+              className={`font-mono-spec shrink-0 px-1 py-0.5 text-[8px] text-white ${
+                isWishlist ? 'bg-[var(--accent-wishlist)]' : 'bg-[var(--accent-owned)]'
+              }`}
+            >
+              {isWishlist ? 'WISHLIST' : 'OWNED'}
+            </span>
+            <span className="font-mono-spec truncate text-[9px] text-[var(--text-muted)]">
+              {LAYER_SLOT_LABELS[item.layerSlot]}
+            </span>
+          </div>
+          {canCheckSize && (
+            <button
+              type="button"
+              onClick={onCheckSize}
+              className="inline-flex min-h-[26px] shrink-0 items-center gap-1 rounded-[var(--radius-sharp)] border border-[var(--border-hairline)] bg-white px-2 font-mono-spec text-[9px] text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+            >
+              <Ruler className="h-2.5 w-2.5" strokeWidth={1.5} />
+              <span>Cek Size</span>
+            </button>
+          )}
         </div>
-        <p className="mt-0.5 truncate text-xs font-medium text-[var(--text-primary)]">
-          {item.name}
-        </p>
-        {item.priceIdr !== undefined && item.priceIdr > 0 && (
-          <p className="font-mono-spec text-[9px] text-[var(--text-secondary)]">
-            Rp {Math.round(item.priceIdr).toLocaleString('id-ID')}
-          </p>
-        )}
-      </div>
-
-      <div className="flex shrink-0 flex-col items-end gap-1">
-        {canCheckSize && (
-          <button
-            type="button"
-            onClick={onCheckSize}
-            className="inline-flex min-h-[32px] items-center gap-1 rounded-[var(--radius-sharp)] border border-[var(--border-hairline)] bg-white px-2 font-mono-spec text-[9px] text-[var(--text-primary)] hover:border-[var(--border-strong)]"
-          >
-            <Ruler className="h-3 w-3" strokeWidth={1.5} />
-            <span>Cek Size</span>
-          </button>
-        )}
-        {item.marketplaceUrl && (
-          <a
-            href={item.marketplaceUrl}
-            target="_blank"
-            rel="noreferrer"
-            aria-label={`Buka link ${item.name}`}
-            className="inline-flex items-center gap-1 font-mono-spec text-[9px] text-[var(--text-muted)] underline"
-          >
-            <ExternalLink className="h-2.5 w-2.5" strokeWidth={1.5} />
-            <span>Link</span>
-          </a>
-        )}
+        <p className="truncate text-xs font-medium text-[var(--text-primary)]">{item.name}</p>
+        <div className="flex items-center justify-between gap-2">
+          {item.priceIdr !== undefined && item.priceIdr > 0 && (
+            <p className="font-mono-spec text-[9px] text-[var(--text-secondary)]">
+              Rp {Math.round(item.priceIdr).toLocaleString('id-ID')}
+            </p>
+          )}
+          {item.marketplaceUrl && (
+            <a
+              href={item.marketplaceUrl}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`Buka link ${item.name}`}
+              className="inline-flex items-center gap-1 font-mono-spec text-[9px] text-[var(--text-muted)] underline"
+            >
+              <ExternalLink className="h-2.5 w-2.5" strokeWidth={1.5} />
+              <span>Link</span>
+            </a>
+          )}
+        </div>
       </div>
     </div>
   );

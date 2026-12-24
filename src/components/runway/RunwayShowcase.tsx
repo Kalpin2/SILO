@@ -53,6 +53,15 @@ const ALL_MODES: ReadonlyArray<RunwayMode> = [
   'classic_queue',
 ];
 
+const PIN_SLOT_OFFSETS: Record<OutfitLayerPlacement['slot'], { dx: number; dy: number }> = {
+  outer: { dx: -36, dy: -28 },
+  mid: { dx: 36, dy: -6 },
+  inner: { dx: -28, dy: 22 },
+  bottom: { dx: 28, dy: 4 },
+  footwear: { dx: -26, dy: -8 },
+  accessory: { dx: 34, dy: -36 },
+};
+
 function RunwayGarmentImage({
   layer,
   item,
@@ -126,7 +135,7 @@ function RunwayLookStageCard({
   );
 
   return (
-    <div className="relative aspect-[400/760] w-[220px] overflow-hidden sm:w-[250px]">
+    <div className="relative aspect-[400/760] w-[190px] overflow-hidden sm:w-[230px] lg:w-[250px]">
       {previewUrl ? (
         <img
           src={previewUrl}
@@ -171,8 +180,9 @@ function RunwayLookStageCard({
         <div className="pointer-events-none absolute inset-0 z-30">
           {sortedLayers.map((layer, idx) => {
             const box = geometry.snapBoxes[layer.slot];
-            const leftPct = ((box.anchorX + (idx % 2 === 0 ? -18 : 18)) / AVATAR_VIEWBOX_WIDTH) * 100;
-            const topPct = (box.anchorY / AVATAR_VIEWBOX_HEIGHT) * 100;
+            const offset = PIN_SLOT_OFFSETS[layer.slot];
+            const leftPct = ((box.anchorX + offset.dx) / AVATAR_VIEWBOX_WIDTH) * 100;
+            const topPct = ((box.anchorY + offset.dy) / AVATAR_VIEWBOX_HEIGHT) * 100;
             const active = highlightedItemId === layer.itemId;
             return (
               <button
@@ -307,8 +317,8 @@ export function RunwayShowcase({
   }
 
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_300px]">
-      <div className="relative flex min-h-[480px] flex-col justify-between overflow-hidden border border-[var(--border-hairline)] bg-cyclorama sm:min-h-[540px]">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_320px]">
+      <div className="relative flex min-h-[540px] flex-col justify-between overflow-hidden border border-[var(--border-hairline)] bg-cyclorama sm:min-h-[580px]">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute right-0 left-0 h-px bg-[var(--border-hairline)]"

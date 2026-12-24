@@ -143,7 +143,7 @@ Follow `AGENTS.md` and `ENGINEERING_STANDARDS.md`: zero useless comments, proper
   - **Implementation:** Dynamically import `@gradio/client` on click, check `db.tryOnCache`, fall back across public VTON Spaces (`yisol/IDM-VTON`, `zhengchong/CatVTON`), and show calm Indonesian fallback notices when queues are busy. Build mute-by-default Web Audio Lo-Fi chord pad + completion chime and persistent non-blocking `TryOnQueueBar` with device-aware casual waiting copy (Desktop vs Mobile).
   - **Verify:** `npm run verify` passes; `@gradio/client` emits only as a lazy chunk; navigating across tabs preserves active queue bar state.
 
-- [ ] **T5.2 — Implement Web Worker Full `.zip` Backup Export/Restore (`fflate`) + Property Test**
+- [x] **T5.2 — Implement Web Worker Full `.zip` Backup Export/Restore (`fflate`) + Property Test**
   - **Target files:** `src/engine/backupZip.ts`, `src/engine/__tests__/backupZip.test.ts`, `src/components/profile/ProfileView.tsx`
   - **Implementation:** Offload `fflate` serialization/deserialization to `mediaWorker.ts` producing `silo-backup-YYYYMMDD.zip` (`manifest.json` + `blobs/`) with schema validation and safe restore confirmation. Prove full round-trip fidelity via `fast-check`.
   - **Verify:** `npm run verify` passes.

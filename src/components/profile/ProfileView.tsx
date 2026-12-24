@@ -1,5 +1,5 @@
-import { HardDrive, RotateCcw, Trash2 } from 'lucide-react';
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { Download, HardDrive, RotateCcw, Trash2, Upload } from 'lucide-react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import {
   BODY_SHAPE_PRESETS,
   FIT_PREFERENCES,
@@ -7,12 +7,16 @@ import {
   VERTICAL_PROPORTIONS,
 } from '../../data/bodyPresets';
 import { STYLE_CATALOG } from '../../data/styleCatalog';
-import type {
-  Gender,
-  RunwayMode,
-  UserProfile,
-} from '../../db/schema';
+import type { Gender, RunwayMode, UserProfile } from '../../db/schema';
 import { db } from '../../db/schema';
+import type { BackupBundle } from '../../engine/backupZip';
+import {
+  exportBackupZipFromDb,
+  inspectBackupZipFile,
+  restoreBackupBundleToDb,
+} from '../../engine/backupZip';
+import { triggerBlobDownload } from '../../engine/lookbookExporter';
+import { ModalSheet } from '../layout/ModalSheet';
 
 const HairPickerPanel = lazy(() =>
   import('../avatar/HairPickerPanel').then((m) => ({ default: m.HairPickerPanel })),
@@ -40,6 +44,12 @@ export function ProfileView({ profile }: ProfileViewProps) {
     supported: boolean;
   }>({ usageMb: '0.0', quotaMb: '0.0', percent: 0, supported: false });
   const [notice, setNotice] = useState<string | null>(null);
+  const [backupBusy, setBackupBusy] = useState(false);
+  const [pendingRestore, setPendingRestore] = useState<{
+    bundle: BackupBundle;
+    exportedAt: number;
+  } | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -84,6 +94,60 @@ export function ProfileView({ profile }: ProfileViewProps) {
     await db.logs.clear();
     await updateProfile({ styleWeights: {}, colorPairWeights: {} });
     setNotice('Bobot memori rekomendasi direset ke netral.');
+  };
+
+  const handleExportZip = async () => {
+    setBackupBusy(true);
+    try {
+      const exported = await exportBackupZipFromDb();
+      triggerBlobDownload(exported.blob, exported.filename);
+      setNotice(
+        `Backup ${exported.filename} diunduh (${exported.itemCount} baju · ${exported.outfitCount} look).`,
+      );
+    } catch {
+      setNotice('Gagal mengekspor arsip backup ZIP.');
+    } finally {
+      setBackupBusy(false);
+    }
+  };
+
+  const handleSelectBackupFile = async (file: File | undefined) => {
+    if (!file) {
+      return;
+    }
+    setBackupBusy(true);
+    try {
+      const inspected = await inspectBackupZipFile(file);
+      if (!inspected.ok) {
+        setNotice(inspected.error);
+        return;
+      }
+      setPendingRestore({
+        bundle: inspected.bundle,
+        exportedAt: inspected.exportedAt,
+      });
+    } finally {
+      setBackupBusy(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    }
+  };
+
+  const handleConfirmRestore = async () => {
+    if (!pendingRestore) {
+      return;
+    }
+    setBackupBusy(true);
+    try {
+      await restoreBackupBundleToDb(pendingRestore.bundle);
+      setNotice(
+        `Restore selesai: ${pendingRestore.bundle.items.length} baju dan ${pendingRestore.bundle.outfits.length} look dipulihkan.`,
+      );
+      setPendingRestore(null);
+    } finally {
+      setBackupBusy(false);
+    }
   };
 
   const genderShapes = GENDER_BODY_SHAPES[profile.gender];
@@ -373,8 +437,112 @@ export function ProfileView({ profile }: ProfileViewProps) {
               </button>
             </div>
           </div>
+
+          <div className="space-y-2 border-t border-[var(--border-hairline)] pt-3">
+            <span className="font-mono-spec block text-[10px] text-[var(--text-muted)]">
+              BACKUP &amp; RESTORE LOKAL (.ZIP · WEB WORKER)
+            </span>
+            <p className="text-xs text-[var(--text-secondary)]">
+              Simpan profil, seluruh foto baju, saved looks, dan histori rekomendasi ke satu file
+              ZIP lokal tanpa cloud.
+            </p>
+            <div className="flex flex-wrap gap-2 pt-1">
+              <button
+                type="button"
+                disabled={backupBusy}
+                onClick={() => {
+                  void handleExportZip();
+                }}
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[var(--radius-sharp)] border border-[var(--border-strong)] bg-[var(--text-primary)] px-3.5 text-xs font-medium text-white disabled:opacity-40"
+              >
+                <Download className="h-3.5 w-3.5" strokeWidth={1.5} />
+                <span>{backupBusy ? 'Memproses ZIP...' : 'Export Backup (.zip)'}</span>
+              </button>
+              <button
+                type="button"
+                disabled={backupBusy}
+                onClick={() => {
+                  fileInputRef.current?.click();
+                }}
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[var(--radius-sharp)] border border-[var(--border-hairline)] bg-white px-3.5 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)] disabled:opacity-40"
+              >
+                <Upload className="h-3.5 w-3.5" strokeWidth={1.5} />
+                <span>Import Backup (.zip)</span>
+              </button>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".zip,application/zip"
+                className="hidden"
+                aria-label="Pilih file backup ZIP SILO"
+                onChange={(event) => {
+                  void handleSelectBackupFile(event.target.files?.[0]);
+                }}
+              />
+            </div>
+          </div>
         </section>
       </div>
+
+      {pendingRestore && (
+        <ModalSheet
+          open={Boolean(pendingRestore)}
+          title="Konfirmasi Restore Backup"
+          subtitle="DATA LOKAL SAAT INI AKAN DIGANTI"
+          onClose={() => {
+            setPendingRestore(null);
+          }}
+          maxWidthClass="max-w-md"
+        >
+          <div className="space-y-4">
+            <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+              Arsip backup valid ({new Date(pendingRestore.exportedAt).toLocaleString('id-ID')})
+              siap dipulihkan:
+            </p>
+            <div className="grid grid-cols-3 gap-2 border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3 text-center">
+              <div>
+                <span className="font-mono-spec block text-base font-semibold text-[var(--text-primary)]">
+                  {pendingRestore.bundle.items.length}
+                </span>
+                <span className="font-mono-spec text-[9px] text-[var(--text-muted)]">BAJU</span>
+              </div>
+              <div>
+                <span className="font-mono-spec block text-base font-semibold text-[var(--text-primary)]">
+                  {pendingRestore.bundle.outfits.length}
+                </span>
+                <span className="font-mono-spec text-[9px] text-[var(--text-muted)]">LOOKS</span>
+              </div>
+              <div>
+                <span className="font-mono-spec block text-base font-semibold text-[var(--text-primary)]">
+                  {pendingRestore.bundle.logs.length}
+                </span>
+                <span className="font-mono-spec text-[9px] text-[var(--text-muted)]">LOGS</span>
+              </div>
+            </div>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setPendingRestore(null);
+                }}
+                className="min-h-[40px] rounded-[var(--radius-sharp)] border border-[var(--border-hairline)] bg-white px-4 text-xs font-medium text-[var(--text-secondary)]"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                disabled={backupBusy}
+                onClick={() => {
+                  void handleConfirmRestore();
+                }}
+                className="min-h-[40px] rounded-[var(--radius-sharp)] border border-[var(--border-strong)] bg-[var(--text-primary)] px-4 text-xs font-medium text-white disabled:opacity-40"
+              >
+                {backupBusy ? 'Memulihkan...' : 'Timpa & Pulihkan'}
+              </button>
+            </div>
+          </div>
+        </ModalSheet>
+      )}
 
       <section className="border border-[var(--border-hairline)] bg-white p-4">
         <span className="font-mono-spec mb-3 block text-[10px] text-[var(--text-muted)]">

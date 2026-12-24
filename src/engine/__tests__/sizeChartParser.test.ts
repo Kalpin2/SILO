@@ -69,5 +69,15 @@ describe('sizeChartParser invariants', () => {
       { size: 'L', chestCm: 108, lengthCm: 72 },
       { size: 'XL', chestCm: 114, waistCm: 90, lengthCm: 74 },
     ]);
+
+    const rangeMidpoint = parseMarketplaceSizeChart('M: LD 98-104 LP 36 PB 68');
+    expect(rangeMidpoint.rows).toEqual([
+      { size: 'M', chestCm: 101, waistCm: 72, lengthCm: 68 },
+    ]);
+
+    const halfEqFullA = parseMarketplaceSizeChart('L: Lebar Dada 54');
+    const halfEqFullB = parseMarketplaceSizeChart('L: Lingkar Dada 108');
+    expect(halfEqFullA.rows[0]?.chestCm).toBe(108);
+    expect(halfEqFullA.rows[0]?.chestCm).toBe(halfEqFullB.rows[0]?.chestCm);
   });
 });

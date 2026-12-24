@@ -54,10 +54,58 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,png,svg,ico,woff2}'],
+        globIgnores: ['**/ort*', '**/tesseract*'],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+        runtimeCaching: [
+          {
+            urlPattern: /\/assets\/(?:ort|tesseract).*\.(?:m?js)$/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'silo-lazy-ml-chunks',
+              expiration: {
+                maxEntries: 16,
+                maxAgeSeconds: 60 * 60 * 24 * 30,
+              },
+            },
+          },
+          {
+            urlPattern: /^https:\/\/staticimgly\.com\/@imgly\/background-removal-data\//i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'silo-imgly-cdn-models',
+              expiration: {
+                maxEntries: 32,
+                maxAgeSeconds: 60 * 60 * 24 * 30,
+              },
+            },
+          },
+          {
+            urlPattern: /^https:\/\/cdn\.jsdelivr\.net\/npm\/tesseract\.js/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'silo-tesseract-cdn-models',
+              expiration: {
+                maxEntries: 16,
+                maxAgeSeconds: 60 * 60 * 24 * 30,
+              },
+            },
+          },
+        ],
       },
     }),
   ],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('node_modules/tesseract.js')) {
+            return 'tesseract-ocr';
+          }
+          return undefined;
+        },
+      },
+    },
+  },
   test: {
     passWithNoTests: true,
     include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],

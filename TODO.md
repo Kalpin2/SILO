@@ -62,7 +62,7 @@ Follow `AGENTS.md` and `ENGINEERING_STANDARDS.md`: zero useless comments, proper
   - **Implementation:** Build Step 1 (`Pria`/`Wanita` with `<SiloLogo />`), Step 2 (Height/Weight `<OpticalRangeSlider />` + vertical CM hairline ruler + 3-Zone visual picker auto-inferring shape + override cards + vertical ratio + fit preference + collapsible CSS detail sliders), Step 3 (Selfie & Hair), Step 4 (Styles & Palettes). Persist to `db.profile` and trigger starter closet seed.
   - **Verify:** `npm run verify` passes; onboarding feels instant and responsive on desktop and `375px` mobile.
 
-- [ ] **T1.5 — Build Flagship AppShell, Per-Tab Error Boundaries & `Cmd+K` Command Palette**
+- [x] **T1.5 — Build Flagship AppShell, Per-Tab Error Boundaries & `Cmd+K` Command Palette**
   - **Target files:** `src/components/layout/AppShell.tsx`, `src/components/layout/TabErrorBoundary.tsx`, `src/components/layout/CommandPalette.tsx`, `src/components/layout/ModalSheet.tsx`, `src/hooks/useGlobalShortcuts.ts`, `src/App.tsx`
   - **Implementation:** Wire `<SiloLogo />` + `<OpticalGlassTabs />` desktop topbar (`52px`), safe-area mobile bottom nav (`56px`), `<TabErrorBoundary />` isolating every tab, global keyboard navigation (`1–4` tabs, `Cmd+K`), and sharp-corner `<CommandPalette />` searching garments, saved looks, Size Advisor, and quick actions.
   - **Verify:** `npm run verify` passes; `Cmd+K` opens, filters, and jumps cleanly; throwing inside a tab renders isolated recovery UI without crashing navigation.

@@ -76,7 +76,7 @@ Follow `AGENTS.md` and `ENGINEERING_STANDARDS.md`: zero useless comments, proper
   - **Implementation:** Render 5 shaded editorial vector starter garments per gender to transparent WebP blobs and seed into `db.items` with `isStarter: true` and standard size charts so Layering, Size Advisor, Analytics, and Runway work immediately on minute 1.
   - **Verify:** `npm run verify` passes.
 
-- [ ] **T2.2 — Build Studio-Harmonized Client-Side Cutout Pipeline & Marketplace Importer**
+- [x] **T2.2 — Build Studio-Harmonized Client-Side Cutout Pipeline & Marketplace Importer**
   - **Target files:** `src/engine/imageProcessor.ts`, `src/components/closet/GarmentImporter.tsx`
   - **Implementation:** Implement crop -> pre-downscale `<= 1024px` -> `@imgly/background-removal` (CDN weights + progress + `Lewati Hapus BG`) -> Web Worker 1px alpha edge-feather & daylight highlight harmonization -> WebP `<= 120 KB` -> Web Worker color quantization. Support file upload, drag-drop, and `Ctrl+V` clipboard paste plus tagging form (`Owned`/`Wishlist`, slot, fit, styles, URL, price IDR, optional pasted size chart text).
   - **Verify:** `npm run verify` passes; `check-dist-size.mjs` confirms zero bundled ML weights.

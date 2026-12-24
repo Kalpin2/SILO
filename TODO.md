@@ -33,7 +33,7 @@ Follow `AGENTS.md` and `ENGINEERING_STANDARDS.md`: zero useless comments, proper
   - **Implementation:** Launch Playwright Chrome via authenticated profile/CDP and open `https://aistudio.google.com/` (pause cleanly if Google sign-in/2FA appears). Generate the sculptural monochrome `S` ribbon/silhouette monogram using the exact prompt in `DESIGN_SYSTEM.md` Section 4 (iterate up to 3x until passing the Logo Quality Gate: zero clipart, zero gradients, legible at `24px`). Strip `#FFFFFF` to clean alpha transparency, save `silo-mark.png` (`512x512 <= 80 KB`), `silo-favicon.png` (`192x192 <= 25 KB`), and maskable `silo-pwa-512.png` (`512x512 <= 60 KB`), delete raw downloads, link favicon & PWA manifest icons, and create `<SiloLogo />`.
   - **Verify:** Visually inspect PNGs at `24px` and `128px`, confirm `public/brand/` total `<= 170 KB`, and confirm `npm run verify` passes.
 
-- [ ] **T0.6 — Create IndexedDB Schema (`SiloDB`), Master Presets & Media Web Worker**
+- [x] **T0.6 — Create IndexedDB Schema (`SiloDB`), Master Presets & Media Web Worker**
   - **Target files:** `src/db/schema.ts`, `src/data/bodyPresets.ts`, `src/data/sizeStandards.ts`, `src/data/styleCatalog.ts`, `src/workers/mediaWorker.ts`
   - **Implementation:** Author `SiloDB` (`silo_local_v1`, 5 tables). Encode exhaustive `Record<BodyShape, ...>` presets for 6 Male + 6 Female shapes, 3-zone inference map, 3 vertical proportions, 4 builds, Asia/Lokal & US/EU garment size standards (`XS–XXL`), 8 styles, 5 palettes, and 13 color buckets. Build dedicated `mediaWorker.ts` handling off-thread dominant color quantization, cheek skin-tone sampling, 1px alpha edge-feather/studio harmonization, and `fflate` ZIP pack/unpack.
   - **Verify:** `npm run verify` passes with zero `any` or type assertions.

@@ -114,7 +114,7 @@ Follow `AGENTS.md` and `ENGINEERING_STANDARDS.md`: zero useless comments, proper
 
 ## Phase 4 — Offline Recommender & The Runway Showcase (`FOR YOU` + `LOOKS`)
 
-- [ ] **T4.1 — Build `< 15ms` Offline Recommender Engine + Property Tests**
+- [x] **T4.1 — Build `< 15ms` Offline Recommender Engine + Property Tests**
   - **Target files:** `src/engine/recommender.ts`, `src/engine/__tests__/recommender.test.ts`
   - **Implementation:** Score up to 120 sampled valid closet combos (Body 30%, Style & Implicit Memory 35%, Color Harmony 25%, Freshness 10%). Update `styleWeights` & `colorPairWeights` clamped in `[0.4, 2.5]` on `saved`/`accepted`/`skipped`. Prove exclusivity, clamping, empty-closet safety, and `< 15ms` speed via `fast-check`.
   - **Verify:** `npm run verify` passes.

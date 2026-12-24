@@ -18,7 +18,7 @@ Follow `AGENTS.md` and `ENGINEERING_STANDARDS.md`: zero useless comments, proper
   - **Implementation:** Install devDeps `@cloudflare/oxlint-config`, `oxlint@^1.97.0`, `tsrs@^7.1.0`, `vitest`, `fast-check`, `@playwright/test`. Write `oxlint.config.ts` per `ARCHITECTURE.md` and configure `lint`, `typecheck`, `test`, `build`, and `verify` scripts.
   - **Verify:** `npm run verify` exits `0`.
 
-- [ ] **T0.3 — Implement Editorial Tokens, Cyclorama, Micro-Grain & `useBlobUrl`**
+- [x] **T0.3 — Implement Editorial Tokens, Cyclorama, Micro-Grain & `useBlobUrl`**
   - **Target files:** `src/styles/tokens.css`, `src/styles/global.css`, `src/hooks/useBlobUrl.ts`, `src/main.tsx`
   - **Implementation:** Implement locked color, elevation, monochrome optical glass, cyclorama, single-render SVG micro-grain, sharp radius, and `prefers-reduced-motion` CSS from `DESIGN_SYSTEM.md`. Build ref-counted `WeakMap` `useBlobUrl(blob)` hook preventing ObjectURL leaks.
   - **Verify:** `npm run verify` passes.

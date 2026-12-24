@@ -1,0 +1,52 @@
+:root {
+  --bg-canvas: #FFFFFF;
+  --bg-surface: #F7F7F5;
+  --bg-subtle: #EFEFED;
+  --bg-cyclorama: radial-gradient(
+    ellipse 76% 70% at 50% 42%,
+    #FFFFFF 0%,
+    #F8F8F5 66%,
+    #EFEFEA 100%
+  );
+
+  --border-hairline: #E2E2DD;
+  --border-strong: #1A1A18;
+
+  --text-primary: #0D0D0D;
+  --text-secondary: #4A4A45;
+  --text-muted: #767670;
+
+  --accent-wishlist: #C83E2B;
+  --accent-owned: #2B6B46;
+  --accent-warn: #A86416;
+
+  --shadow-level-1: 0 1px 2px rgba(13, 13, 13, 0.04), 0 4px 12px rgba(13, 13, 13, 0.03);
+  --shadow-level-2: 0 2px 6px rgba(13, 13, 13, 0.06), 0 10px 24px rgba(13, 13, 13, 0.05);
+  --shadow-level-3: 0 8px 18px rgba(13, 13, 13, 0.10), 0 18px 36px rgba(13, 13, 13, 0.06);
+
+  --shadow-garment-layer: drop-shadow(0 5px 7px rgba(13, 13, 13, 0.11));
+  --shadow-garment-drag: drop-shadow(0 14px 18px rgba(13, 13, 13, 0.18));
+
+  --glass-fill: rgba(255, 255, 255, 0.56);
+  --glass-border: rgba(13, 13, 13, 0.14);
+  --glass-specular: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(255, 255, 255, 0.12) 48%,
+    rgba(13, 13, 13, 0.05) 100%
+  );
+  --glass-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(13, 13, 13, 0.08),
+    0 4px 14px rgba(13, 13, 13, 0.09);
+
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --radius-sharp: 2px;
+  --radius-lens: 999px;
+
+  --font-display: 'Instrument Serif', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --grain-svg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)' opacity='0.025'/%3E%3C/svg%3E");
+}

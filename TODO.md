@@ -42,7 +42,7 @@ Follow `AGENTS.md` and `ENGINEERING_STANDARDS.md`: zero useless comments, proper
 
 ## Phase 1 — Unified Gender-First Onboarding, 2D Parametric Avatar & 2-Layer Hair
 
-- [ ] **T1.1 — Build Parametric Avatar Geometry Math + Property Tests**
+- [x] **T1.1 — Build Parametric Avatar Geometry Math + Property Tests**
   - **Target files:** `src/engine/bodyGeometry.ts`, `src/engine/__tests__/bodyGeometry.test.ts`
   - **Implementation:** Implement `inferBodyShapeFromZones` and `computeBodyGeometry(profile)` returning `400x760` landmarks, smooth Bézier body paths, and slot snap boxes. Prove all geometry invariants across extreme inputs with `fast-check`.
   - **Verify:** `npm run verify` passes with 100+ randomized `fast-check` runs.

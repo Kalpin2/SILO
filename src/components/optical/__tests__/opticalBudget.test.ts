@@ -164,4 +164,25 @@ describe('opticalBudget WebGL2 lifecycle', () => {
     handle?.dispose();
     expect(getActiveWebglLensCount()).toBe(0);
   });
+
+  it('keeps active count accurate across desktop <-> mobile shell nav unmount/remount while inner lens stays mounted', () => {
+    const innerControl = createMockWebglCanvas();
+    const innerHandle = mountOpticalLens(innerControl.canvas, vi.fn());
+    expect(getActiveWebglLensCount()).toBe(1);
+
+    for (let i = 0; i < 6; i += 1) {
+      const desktopNav = createMockWebglCanvas();
+      const navHandle = mountOpticalLens(desktopNav.canvas, vi.fn());
+      expect(navHandle).not.toBeNull();
+      expect(getActiveWebglLensCount()).toBe(2);
+
+      navHandle?.dispose();
+      expect(getActiveWebglLensCount()).toBe(1);
+      expect(desktopNav.loseContext).toHaveBeenCalledTimes(1);
+    }
+
+    innerHandle?.dispose();
+    expect(getActiveWebglLensCount()).toBe(0);
+    expect(innerControl.loseContext).toHaveBeenCalledTimes(1);
+  });
 });

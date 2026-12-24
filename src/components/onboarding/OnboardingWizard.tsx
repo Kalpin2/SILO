@@ -103,6 +103,8 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
         updatedAt: Date.now(),
       };
       await db.profile.put(profile);
+      const { seedStarterClosetIfEmpty } = await import('../../db/seedStarter');
+      await seedStarterClosetIfEmpty(profile.gender);
       onComplete(profile);
     } finally {
       setIsSaving(false);

@@ -71,7 +71,7 @@ Follow `AGENTS.md` and `ENGINEERING_STANDARDS.md`: zero useless comments, proper
 
 ## Phase 2 — Closet, Studio-Harmonized Importer, Capsule Analytics & Maximized Size Advisor
 
-- [ ] **T2.1 — Build Gender-Specific Starter Closet Seeder**
+- [x] **T2.1 — Build Gender-Specific Starter Closet Seeder**
   - **Target files:** `src/db/seedStarter.ts`
   - **Implementation:** Render 5 shaded editorial vector starter garments per gender to transparent WebP blobs and seed into `db.items` with `isStarter: true` and standard size charts so Layering, Size Advisor, Analytics, and Runway work immediately on minute 1.
   - **Verify:** `npm run verify` passes.

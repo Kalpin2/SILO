@@ -47,7 +47,7 @@ Follow `AGENTS.md` and `ENGINEERING_STANDARDS.md`: zero useless comments, proper
   - **Implementation:** Implement `inferBodyShapeFromZones` and `computeBodyGeometry(profile)` returning `400x760` landmarks, smooth Bézier body paths, and slot snap boxes. Prove all geometry invariants across extreme inputs with `fast-check`.
   - **Verify:** `npm run verify` passes with 100+ randomized `fast-check` runs.
 
-- [ ] **T1.2 — Author 16 2-Layer SVG Hair & Hijab Presets + `<ParametricAvatar />`**
+- [x] **T1.2 — Author 16 2-Layer SVG Hair & Hijab Presets + `<ParametricAvatar />`**
   - **Target files:** `src/data/hairCatalog.ts`, `src/components/avatar/ParametricAvatar.tsx`
   - **Implementation:** Author clean 2-layer SVG paths (`backPath`, `frontPath`) for 6 Female, 3 Hijab (`pashmina`, `segi empat clean`, `sport`), and 7 Male styles. Build `<ParametricAvatar />` with cyclorama backdrop, oval contact shadow, `zIndex 0` back hair, skin-toned parametric body, garment slot children, selfie/neutral head, `zIndex 9` front hair (`front`/`back` shoulder fall), and `1%` idle breathing (`isExporting` disables animation).
   - **Verify:** `npm run verify` passes.

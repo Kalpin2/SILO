@@ -219,7 +219,7 @@ function GarmentLayerNode({
           src={imageUrl}
           alt={item.name}
           draggable={false}
-          className="pointer-events-none h-full w-full object-contain select-none"
+          className="pointer-events-none h-full w-full object-contain object-top select-none"
         />
       )}
     </div>

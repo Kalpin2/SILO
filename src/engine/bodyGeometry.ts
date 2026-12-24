@@ -304,15 +304,15 @@ export function computeBodyGeometry(input: BodyGeometryInput): BodyGeometry {
   };
 
   const torsoW = Math.max(shoulderHalfW, hipHalfW) * 2;
-  const fullTopSpan = hipY - shoulderY + 34;
-  const bottomSpan = ankleY - waistY + 24;
+  const fullTopSpan = hipY - shoulderY + 48;
+  const bottomSpan = ankleY - waistY + 28;
 
   const snapBoxes: Record<LayerSlot, SnapBox> = {
-    inner: makeSnapBox(cx, shoulderY - 6, torsoW * 1.18, fullTopSpan),
-    mid: makeSnapBox(cx, shoulderY - 8, torsoW * 1.32, fullTopSpan + 12),
-    outer: makeSnapBox(cx, shoulderY - 10, Math.min(340, maxTorsoHalfW * 2.55), fullTopSpan + 24),
-    bottom: makeSnapBox(cx, waistY - 6, hipHalfW * 2.32, bottomSpan),
-    footwear: makeSnapBox(cx, ankleY - 12, Math.max(96, hipHalfW * 1.9), footBottomY - ankleY + 24),
+    inner: makeSnapBox(cx, shoulderY - 10, Math.max(shoulderHalfW * 2.5, torsoW * 1.8), fullTopSpan),
+    mid: makeSnapBox(cx, shoulderY - 12, Math.max(shoulderHalfW * 2.85, torsoW * 2.05), fullTopSpan + 16),
+    outer: makeSnapBox(cx, shoulderY - 14, Math.min(350, Math.max(shoulderHalfW * 3.05, maxTorsoHalfW * 2.85)), fullTopSpan + 22),
+    bottom: makeSnapBox(cx, waistY - 8, Math.max(hipHalfW * 2.75, 134), bottomSpan),
+    footwear: makeSnapBox(cx, ankleY - 10, Math.max(hipHalfW * 2.2, 112), footBottomY - ankleY + 26),
     accessory: makeSnapBox(cx, neckY - 8, Math.max(84, shoulderHalfW * 1.45), chestY - neckY + 42),
   };
 

@@ -318,64 +318,72 @@ function drawStarterGarment(ctx: CanvasRenderingContext2D, spec: StarterSpec): v
 
   if (spec.silhouette === 'trousers') {
     ctx.beginPath();
-    ctx.moveTo(132, 64);
-    ctx.lineTo(348, 64);
-    ctx.lineTo(370, 198);
-    ctx.lineTo(366, 508);
-    ctx.lineTo(260, 508);
-    ctx.lineTo(240, 224);
-    ctx.lineTo(220, 508);
-    ctx.lineTo(114, 508);
-    ctx.lineTo(110, 198);
+    ctx.moveTo(76, 18);
+    ctx.lineTo(284, 18);
+    ctx.lineTo(308, 178);
+    ctx.lineTo(302, 662);
+    ctx.lineTo(198, 662);
+    ctx.lineTo(180, 214);
+    ctx.lineTo(162, 662);
+    ctx.lineTo(58, 662);
+    ctx.lineTo(52, 178);
     ctx.closePath();
 
-    ctx.fillStyle = createFabricGradient(ctx, 110, 370, spec);
+    ctx.fillStyle = createFabricGradient(ctx, 52, 308, spec);
     ctx.fill();
     ctx.strokeStyle = strokeColor;
-    ctx.lineWidth = 2.5;
+    ctx.lineWidth = 2.6;
     ctx.stroke();
 
     ctx.beginPath();
-    ctx.moveTo(132, 92);
-    ctx.lineTo(348, 92);
-    ctx.moveTo(184, 92);
-    ctx.lineTo(176, 280);
-    ctx.moveTo(296, 92);
-    ctx.lineTo(304, 280);
+    ctx.moveTo(76, 48);
+    ctx.lineTo(284, 48);
+    ctx.moveTo(126, 48);
+    ctx.lineTo(118, 290);
+    ctx.moveTo(234, 48);
+    ctx.lineTo(242, 290);
     ctx.strokeStyle = seamColor;
-    ctx.lineWidth = 1.6;
+    ctx.lineWidth = 1.8;
     ctx.stroke();
     return;
   }
 
   const drawSingleShoe = (cx: number, flip: -1 | 1) => {
     ctx.beginPath();
-    ctx.moveTo(cx - 38 * flip, 220);
-    ctx.lineTo(cx + 30 * flip, 220);
-    ctx.quadraticCurveTo(cx + 46 * flip, 290, cx + 40 * flip, 356);
-    ctx.quadraticCurveTo(cx, 376, cx - 44 * flip, 354);
-    ctx.quadraticCurveTo(cx - 48 * flip, 290, cx - 38 * flip, 220);
+    ctx.moveTo(cx - 46 * flip, 28);
+    ctx.lineTo(cx + 38 * flip, 28);
+    ctx.quadraticCurveTo(cx + 56 * flip, 118, cx + 48 * flip, 198);
+    ctx.quadraticCurveTo(cx, 222, cx - 54 * flip, 196);
+    ctx.quadraticCurveTo(cx - 58 * flip, 118, cx - 46 * flip, 28);
     ctx.closePath();
-    ctx.fillStyle = createFabricGradient(ctx, cx - 46, cx + 46, spec);
+    ctx.fillStyle = createFabricGradient(ctx, cx - 56, cx + 56, spec);
     ctx.fill();
     ctx.strokeStyle = strokeColor;
-    ctx.lineWidth = 2.4;
+    ctx.lineWidth = 2.6;
     ctx.stroke();
 
     ctx.beginPath();
-    ctx.ellipse(cx, 250, 22, 11, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx, 66, 26, 13, 0, 0, Math.PI * 2);
     ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
     ctx.fill();
   };
 
-  drawSingleShoe(174, 1);
-  drawSingleShoe(306, -1);
+  drawSingleShoe(136, 1);
+  drawSingleShoe(304, -1);
 }
 
 async function renderStarterBlob(spec: StarterSpec): Promise<Blob> {
   const canvas = document.createElement('canvas');
-  canvas.width = 480;
-  canvas.height = 560;
+  if (spec.silhouette === 'trousers') {
+    canvas.width = 360;
+    canvas.height = 680;
+  } else if (spec.silhouette === 'shoes') {
+    canvas.width = 440;
+    canvas.height = 240;
+  } else {
+    canvas.width = 480;
+    canvas.height = 560;
+  }
   const ctx = canvas.getContext('2d');
   if (!ctx) {
     return new Blob([], { type: 'image/webp' });

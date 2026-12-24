@@ -37,6 +37,9 @@ import { OutfitCanvas } from './OutfitCanvas';
 const HairPickerPanel = lazy(() =>
   import('../avatar/HairPickerPanel').then((m) => ({ default: m.HairPickerPanel })),
 );
+const SaveOutfitModal = lazy(() =>
+  import('./SaveOutfitModal').then((m) => ({ default: m.SaveOutfitModal })),
+);
 
 export interface StudioViewProps {
   profile: UserProfile;
@@ -133,6 +136,7 @@ export function StudioView({
   );
   const [pickerSlot, setPickerSlot] = useState<'all' | LayerSlot>('all');
   const [hairModalOpen, setHairModalOpen] = useState(false);
+  const [saveModalOpen, setSaveModalOpen] = useState(false);
   const [liveScaleDraft, setLiveScaleDraft] = useState<number | null>(null);
   const [liveRotateDraft, setLiveRotateDraft] = useState<number | null>(null);
 
@@ -313,6 +317,7 @@ export function StudioView({
 
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 's') {
         event.preventDefault();
+        setSaveModalOpen(true);
         onRequestSaveModal?.({
           layers: current.layers,
           hairConfig: current.hairConfig,
@@ -435,6 +440,7 @@ export function StudioView({
           type="button"
           disabled={current.layers.length === 0}
           onClick={() => {
+            setSaveModalOpen(true);
             onRequestSaveModal?.({
               layers: current.layers,
               hairConfig: current.hairConfig,
@@ -604,6 +610,21 @@ export function StudioView({
           />
         </Suspense>
       </ModalSheet>
+
+      {saveModalOpen && (
+        <Suspense fallback={null}>
+          <SaveOutfitModal
+            open={saveModalOpen}
+            profile={profile}
+            layers={current.layers}
+            hairConfig={current.hairConfig}
+            itemsById={itemsById}
+            onClose={() => {
+              setSaveModalOpen(false);
+            }}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

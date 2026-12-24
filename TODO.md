@@ -105,7 +105,7 @@ Follow `AGENTS.md` and `ENGINEERING_STANDARDS.md`: zero useless comments, proper
   - **Implementation:** Render `<ParametricAvatar />` with 6 garment tiers sandwiched between back/front hair, `220ms` fabric settle, per-layer PNG drop-shadow, ref-driven pointer drag with magnetic snap guides + optional `navigator.vibrate(8)`, `<OpticalRangeSlider />` for Scale, CSS rotate, flipX, `Naik/Turun Layer` (tuck-in), quick `HairPickerPanel`, `Cmd+Z`/`Cmd+Shift+Z` Undo/Redo, `[`/`]` keyboard z-index nudge, and draggable `1px` vertical **A/B Split-Curtain Compare** (`clip-path` ref-driven at 60fps). Responsive 3-column desktop and stage+expandable sheet `375px` mobile.
   - **Verify:** `npm run verify` passes; dragging A/B curtain and tuck-in layering hold 60fps on desktop and mobile.
 
-- [ ] **T3.3 — Build Save Outfit Modal, `1080x1350` Lookbook Card & `2x2` Contact Sheet Exporter**
+- [x] **T3.3 — Build Save Outfit Modal, `1080x1350` Lookbook Card & `2x2` Contact Sheet Exporter**
   - **Target files:** `src/components/studio/SaveOutfitModal.tsx`, `src/engine/lookbookExporter.ts`
   - **Implementation:** Build offscreen Canvas renderer producing WebP thumbnails (pausing avatar breathing), downloadable `1080x1350` editorial PNG Lookbook Cards stamped with `public/brand/silo-mark.png`, `SILO ARCHIVE`, and numbered `OWNED`/`WISHLIST` piece manifest, plus a `1440x1800` `2x2` Contact Sheet PNG exporter for multi-look sharing. Wire `SaveOutfitModal` to `db.outfits`, `wearCount`, and `db.logs`.
   - **Verify:** `npm run verify` passes; exported single card and `2x2` contact sheet render razor-sharp text and brand emblem.

@@ -124,7 +124,7 @@ Follow `AGENTS.md` and `ENGINEERING_STANDARDS.md`: zero useless comments, proper
   - **Implementation:** Implement `computeRunwayWindow` computing GPU-safe transforms (`translate3d`, `scale`, `rotateY`, `opacity`, `zIndex`, `showPins`) for at most 5 mounted looks across all 3 modes with zero animated blur. Prove window size `<= 5`, unique indices, center `opacity === 1`, and `showPins` exclusivity via `fast-check`.
   - **Verify:** `npm run verify` passes.
 
-- [ ] **T4.3 — Build `<RunwayShowcase />`, Numbered Pins & `"In this look"` Panel**
+- [x] **T4.3 — Build `<RunwayShowcase />`, Numbered Pins & `"In this look"` Panel**
   - **Target files:** `src/components/runway/RunwayShowcase.tsx`, `src/components/runway/InThisLookPanel.tsx`
   - **Implementation:** Build single windowed Runway component supporting touch swipe, pointer drag, `←`/`→` keyboard arrows, `Space` pin toggle, separate Desktop/Mobile mode selector popover (`3D Ring`, `Catwalk Cinema`, `Classic Queue` persisted in `db.profile`), numbered pins (`1, 2, 3`) on active center look only, and `"IN THIS LOOK — N PIECES"` panel with synchronized pin highlight and direct `Cek Size` button opening `SizeAdvisorPanel`.
   - **Verify:** `npm run verify` passes; max 5 look nodes mounted even with 15+ outfits.

@@ -10,7 +10,6 @@ const AppShell = lazy(() =>
     default: m.AppShell,
   })),
 );
-
 const OnboardingWizard = lazy(() =>
   import('./components/onboarding/OnboardingWizard').then((m) => ({
     default: m.OnboardingWizard,
@@ -19,6 +18,11 @@ const OnboardingWizard = lazy(() =>
 const CommandPalette = lazy(() =>
   import('./components/layout/CommandPalette').then((m) => ({
     default: m.CommandPalette,
+  })),
+);
+const ClosetView = lazy(() =>
+  import('./components/closet/ClosetView').then((m) => ({
+    default: m.ClosetView,
   })),
 );
 const TabWorkspacePreview = lazy(() =>
@@ -44,6 +48,7 @@ function WorkspaceSkeleton() {
 export function App() {
   const [activeTab, setActiveTab] = useState<AppTab>('closet');
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [importerOpen, setImporterOpen] = useState(false);
 
   const profileQuery = useLiveQuery(async () => {
     const record = await db.profile.get('me');
@@ -89,7 +94,23 @@ export function App() {
         >
           <TabErrorBoundary tabLabel={TAB_TITLES[activeTab]} resetKey={activeTab}>
             <Suspense fallback={<WorkspaceSkeleton />}>
-              <TabWorkspacePreview tab={activeTab} profile={profile} />
+              {activeTab === 'closet' ? (
+                <ClosetView
+                  profile={profile}
+                  importerOpen={importerOpen}
+                  onOpenImporter={() => {
+                    setImporterOpen(true);
+                  }}
+                  onCloseImporter={() => {
+                    setImporterOpen(false);
+                  }}
+                  onTryInStudio={() => {
+                    setActiveTab('studio');
+                  }}
+                />
+              ) : (
+                <TabWorkspacePreview tab={activeTab} profile={profile} />
+              )}
             </Suspense>
           </TabErrorBoundary>
         </AppShell>
@@ -106,6 +127,7 @@ export function App() {
             onTriggerAction={(action) => {
               if (action === 'add_garment') {
                 setActiveTab('closet');
+                setImporterOpen(true);
               } else if (action === 'shuffle_outfit') {
                 setActiveTab('foryou');
               } else {

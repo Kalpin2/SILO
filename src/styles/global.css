@@ -64,6 +64,14 @@ body {
   filter: var(--shadow-garment-drag);
 }
 
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 @keyframes avatar-breathe {
   0%,
   100% {

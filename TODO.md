@@ -86,7 +86,7 @@ Follow `AGENTS.md` and `ENGINEERING_STANDARDS.md`: zero useless comments, proper
   - **Implementation:** Implement anthropometric body cm estimator, slot ease scoring (`Snug` / `Ideal` / `Roomy` + `fitMatchPercent`), Indonesian marketplace regex parser (strips prices/tolerance, normalizes half-width `LD`), lazy `scanSizeChartImage` via dynamic `import('tesseract.js')` with `worker.terminate()` in `finally`, and `computeClosetAnalytics` (owned/wishlist counts, wishlist IDR sum, palette share bar, capsule gap insights). Prove all invariants via `fast-check`.
   - **Verify:** `npm run verify` passes; `tesseract.js` emits as a lazy chunk.
 
-- [ ] **T2.4 — Build Hanger Rack, Capsule Analytics Bar, Detail Drawer & Size Advisor Panel**
+- [x] **T2.4 — Build Hanger Rack, Capsule Analytics Bar, Detail Drawer & Size Advisor Panel**
   - **Target files:** `src/components/closet/HangerRack.tsx`, `src/components/closet/CapsuleAnalyticsBar.tsx`, `src/components/closet/ClosetView.tsx`, `src/components/closet/GarmentDetailSheet.tsx`, `src/components/closet/SizeAdvisorPanel.tsx`
   - **Implementation:** Build Hanger Rack with ref-driven `--rack-sway` pendulum inertia (0 React re-renders during scroll), `rotateY` hover turn, `<OpticalGlassTabs />` `ALL`/`OWNED`/`WISHLIST` switcher, slot filters, search, and collapsible `<CapsuleAnalyticsBar />`. Inside `GarmentDetailSheet`, build `Detail` + `Size Advisor` tabs: `Size L · XX% FIT MATCH` headline, clickable `XS–XXL` pills updating `Snug–Ideal–Roomy` meters in `< 2ms`, Asia/EU toggle, paste marketplace text box, optional `Scan Foto Size Chart` OCR button, and inline editable chart rows.
   - **Verify:** `npm run verify` passes; switching `XS–XXL` updates zone bars smoothly at 60fps.

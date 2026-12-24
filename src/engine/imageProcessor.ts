@@ -150,6 +150,7 @@ export async function processGarmentImage(
     const croppedBlob = await canvasToBlob(croppedCanvas, 'image/png', 1);
     const { removeBackground } = await import('@imgly/background-removal');
     const cutoutBlob = await removeBackground(croppedBlob, {
+      publicPath: 'https://staticimgly.com/@imgly/background-removal-data/1.7.0/dist/',
       progress: (_key: string, current: number, total: number) => {
         if (total > 0) {
           const pct = Math.min(72, 35 + Math.round((current / total) * 35));

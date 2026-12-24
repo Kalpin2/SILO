@@ -81,3 +81,34 @@ Full rules live in `ENGINEERING_STANDARDS.md`. Enforce them on every edit:
 3. Run `npm run verify`. For UI tasks, verify desktop (`1280x800`) and mobile (`375x812`) with zero console errors.
 4. Mark `[x]` in `TODO.md` only after all checks pass.
 5. **3-Strike Anti-Stall Rule:** If the exact same lint, type, test, or build failure occurs 3 times in a row, stop retrying. Document the failing command, exact error output, and root cause under `## Blocked Notes` in `TODO.md`, apply the documented fallback from `ARCHITECTURE.md` if applicable, or stop and report cleanly.
+
+---
+
+## 7. Protokol Callout Bug, Anomali & Hal Belum Terkonfirmasi
+
+### Kapan Wajib Callout
+Tampilkan callout eksplisit begitu menemukan salah satu kondisi ini:
+1. **Bug atau regresi nyata:** error runtime/console, crash, test gagal, leak WebGL2, memori bocor, atau cacat visual di screenshot Playwright (`1280x800` maupun `375x812`).
+2. **Anomali metrik atau gate bolong:** `entry_js_gzip` naik lebih dari `+20 KB` dalam satu fase, kuota `MAX_WEBGL_LENSES = 2` habis oleh layout dasar, aset `dist/` mendekati `< 20 MiB`, atau task UI belum punya bukti `browser_take_screenshot` nyata.
+3. **Detail kurang jelas atau belum dikonfirmasi:** spesifikasi produk/desain tidak tertulis di 7 file `.md`, ada dua interpretasi teknis berbeda, perlu mengubah skema `SiloDB`, menambah dependency baru, atau muncul ide refactor di luar scope task aktif.
+4. **Celah audit dari fase sebelumnya:** hal yang belum diverifikasi penuh sebelum berpindah fase (contoh: siklus cleanup WebGL2 di `OpticalRangeSlider.tsx` atau penempatan *dynamic import*).
+
+### Aturan Bertindak: Perbaiki Langsung vs Berhenti & Tanya
+- **Bug jelas di dalam scope task aktif** (type error, test gagal, overflow mobile, leak `dispose()`, cacat layout di screenshot): tetap tulis callout-nya di laporan, tambahkan `fast-check`/unit regression test sesuai hukum repo, perbaiki akar masalahnya, jalankan ulang `npm run verify` beserta screenshot area terkait, lalu laporkan hasilnya.
+- **Hal ambigu, belum dikonfirmasi, perubahan kontrak/skema, trade-off desain/performa, atau temuan di luar scope:** berhenti. Dilarang menebak asumsi diam-diam, menambal pakai workaround, atau lompat ke task/fase berikutnya sebelum user mengonfirmasi.
+
+### Format Wajib Setiap Callout
+Tulis dengan bukti eksak (nama file, baris kode, angka metrik, output error, atau hasil screenshot):
+
+> **[BUG | ANOMALI | BELUM KONFIRMASI | BLOCKER]** — `<judul singkat masalah>`
+> - **Temuan & Bukti:** `<file:baris / error log / angka metrik / screenshot>`
+> - **Dampak:** `<efek nyata ke user, 60fps, budget bundle, atau integritas data>`
+> - **Saran Tindakan:**
+>   1. **(Direkomendasikan) Opsi A:** `<langkah konkret + alasan teknis + trade-off/estimasi>`
+>   2. **Opsi B:** `<alternatif konkret jika ada + trade-off>`
+> - **Status:** `<Sudah diperbaiki di commit X / Menunggu konfirmasi Anda>`
+
+### Larangan
+- Dilarang menyelipkan masalah ke catatan kecil di akhir laporan lalu langsung mencentang `[x]` atau lanjut ke fase berikutnya.
+- Dilarang menulis komentar `// HACK`, `// TODO`, atau `// workaround` untuk menunda bug.
+- Dilarang mengklaim task UI lolos hanya dari `browser_evaluate` tanpa screenshot Playwright.

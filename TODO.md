@@ -57,7 +57,7 @@ Follow `AGENTS.md` and `ENGINEERING_STANDARDS.md`: zero useless comments, proper
   - **Implementation:** Build 1–3 selfie uploader with `Ganti Gaya Rambut` (oval face mask cropper) vs `Pakai Rambut Asli`, Web Worker cheek skin-tone auto-sampler + manual swatch/hex override, 16 hair/hijab presets, color swatches, and `Depan / Belakang Bahu` toggle.
   - **Verify:** `npm run verify` passes.
 
-- [ ] **T1.4 — Build 4-Step Gender-First Onboarding (Height Ruler + Optical Sliders + 3-Zone Picker)**
+- [x] **T1.4 — Build 4-Step Gender-First Onboarding (Height Ruler + Optical Sliders + 3-Zone Picker)**
   - **Target files:** `src/components/onboarding/OnboardingWizard.tsx`, `src/components/onboarding/StepGender.tsx`, `src/components/onboarding/StepProportions.tsx`, `src/components/onboarding/StepStyleInterests.tsx`
   - **Implementation:** Build Step 1 (`Pria`/`Wanita` with `<SiloLogo />`), Step 2 (Height/Weight `<OpticalRangeSlider />` + vertical CM hairline ruler + 3-Zone visual picker auto-inferring shape + override cards + vertical ratio + fit preference + collapsible CSS detail sliders), Step 3 (Selfie & Hair), Step 4 (Styles & Palettes). Persist to `db.profile` and trigger starter closet seed.
   - **Verify:** `npm run verify` passes; onboarding feels instant and responsive on desktop and `375px` mobile.

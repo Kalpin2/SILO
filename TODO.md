@@ -119,7 +119,7 @@ Follow `AGENTS.md` and `ENGINEERING_STANDARDS.md`: zero useless comments, proper
   - **Implementation:** Score up to 120 sampled valid closet combos (Body 30%, Style & Implicit Memory 35%, Color Harmony 25%, Freshness 10%). Update `styleWeights` & `colorPairWeights` clamped in `[0.4, 2.5]` on `saved`/`accepted`/`skipped`. Prove exclusivity, clamping, empty-closet safety, and `< 15ms` speed via `fast-check`.
   - **Verify:** `npm run verify` passes.
 
-- [ ] **T4.2 — Build Windowed Runway Math (`3D Ring`, `Catwalk Cinema`, `Classic Queue`) + Property Tests**
+- [x] **T4.2 — Build Windowed Runway Math (`3D Ring`, `Catwalk Cinema`, `Classic Queue`) + Property Tests**
   - **Target files:** `src/engine/runwayMath.ts`, `src/engine/__tests__/runwayMath.test.ts`
   - **Implementation:** Implement `computeRunwayWindow` computing GPU-safe transforms (`translate3d`, `scale`, `rotateY`, `opacity`, `zIndex`, `showPins`) for at most 5 mounted looks across all 3 modes with zero animated blur. Prove window size `<= 5`, unique indices, center `opacity === 1`, and `showPins` exclusivity via `fast-check`.
   - **Verify:** `npm run verify` passes.

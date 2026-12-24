@@ -95,7 +95,7 @@ Follow `AGENTS.md` and `ENGINEERING_STANDARDS.md`: zero useless comments, proper
 
 ## Phase 3 — Flagship Outfit Studio (Layering, Undo/Redo, A/B Compare & Editorial Exports)
 
-- [ ] **T3.1 — Build Studio Command History (30-Step Undo/Redo + A/B State) + Property Tests**
+- [x] **T3.1 — Build Studio Command History (30-Step Undo/Redo + A/B State) + Property Tests**
   - **Target files:** `src/engine/studioHistory.ts`, `src/engine/__tests__/studioHistory.test.ts`
   - **Implementation:** Implement immutable 30-step ring buffer (`pushState`, `undo`, `redo`) and A/B snapshot manager. Prove ring bound, undo/redo symmetry, redo-branch truncation on new push, and snapshot immutability via `fast-check`.
   - **Verify:** `npm run verify` passes.

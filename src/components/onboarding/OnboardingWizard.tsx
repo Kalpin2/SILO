@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { getDefaultHairIdForGender } from '../../data/hairCatalog';
 import type {
   BodyBuild,
@@ -14,9 +14,16 @@ import type {
 import { db } from '../../db/schema';
 import { SiloLogo } from '../brand/SiloLogo';
 import { StepGender } from './StepGender';
-import { StepProportions } from './StepProportions';
-import { StepSelfieHair } from './StepSelfieHair';
-import { StepStyleInterests } from './StepStyleInterests';
+
+const StepProportions = lazy(() =>
+  import('./StepProportions').then((m) => ({ default: m.StepProportions })),
+);
+const StepSelfieHair = lazy(() =>
+  import('./StepSelfieHair').then((m) => ({ default: m.StepSelfieHair })),
+);
+const StepStyleInterests = lazy(() =>
+  import('./StepStyleInterests').then((m) => ({ default: m.StepStyleInterests })),
+);
 
 export interface OnboardingWizardProps {
   onComplete: (profile: UserProfile) => void;
@@ -24,7 +31,9 @@ export interface OnboardingWizardProps {
 
 const STEP_LABELS = ['01 GENDER', '02 PROPORSI', '03 WAJAH & RAMBUT', '04 GAYA'] as const;
 
-function createInitialDraft(gender: Gender): Omit<UserProfile, 'onboardingCompleted' | 'updatedAt'> {
+function createInitialDraft(
+  gender: Gender,
+): Omit<UserProfile, 'onboardingCompleted' | 'updatedAt'> {
   return {
     id: 'me',
     gender,
@@ -59,6 +68,12 @@ function createInitialDraft(gender: Gender): Omit<UserProfile, 'onboardingComple
     styleWeights: {},
     colorPairWeights: {},
   };
+}
+
+function StepSkeleton() {
+  return (
+    <div className="min-h-[420px] border border-[var(--border-hairline)] bg-[var(--bg-surface)]" />
+  );
 }
 
 export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
@@ -100,9 +115,12 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
   return (
     <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       <header className="sticky top-0 z-20 border-b border-[var(--border-hairline)] bg-white/95 backdrop-blur-xs">
-        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
+        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-4">
           <SiloLogo size="sm" />
-          <div className="flex items-center gap-2 overflow-x-auto">
+          <span className="font-mono-spec whitespace-nowrap text-[10px] font-medium text-[var(--text-primary)] sm:hidden">
+            {STEP_LABELS[step]} · {step + 1}/4
+          </span>
+          <div className="hidden items-center gap-2 sm:flex">
             {STEP_LABELS.map((label, idx) => (
               <span
                 key={label}
@@ -126,82 +144,84 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
           <StepGender gender={draft.gender} onSelect={handleSelectGender} />
         )}
 
-        {step === 1 && (
-          <StepProportions
-            profile={{
-              gender: draft.gender,
-              heightCm: draft.heightCm,
-              weightKg: draft.weightKg,
-              bodyShape: draft.bodyShape,
-              verticalProportion: draft.verticalProportion,
-              bodyBuild: draft.bodyBuild,
-              tweaks: draft.tweaks,
-            }}
-            bodyZones={draft.bodyZones}
-            fitPreference={draft.fitPreference}
-            skinToneHex={draft.skinToneHex}
-            hairConfig={draft.hairConfig}
-            onChange={(patch: {
-              heightCm?: number;
-              weightKg?: number;
-              bodyZones?: BodyZones;
-              bodyShape?: BodyShape;
-              verticalProportion?: VerticalProportion;
-              bodyBuild?: BodyBuild;
-              fitPreference?: FitPreference;
-              tweaks?: UserProfile['tweaks'];
-            }) => {
-              setDraft((prev) => ({
-                ...prev,
-                ...patch,
-              }));
-            }}
-          />
-        )}
+        <Suspense fallback={<StepSkeleton />}>
+          {step === 1 && (
+            <StepProportions
+              profile={{
+                gender: draft.gender,
+                heightCm: draft.heightCm,
+                weightKg: draft.weightKg,
+                bodyShape: draft.bodyShape,
+                verticalProportion: draft.verticalProportion,
+                bodyBuild: draft.bodyBuild,
+                tweaks: draft.tweaks,
+              }}
+              bodyZones={draft.bodyZones}
+              fitPreference={draft.fitPreference}
+              skinToneHex={draft.skinToneHex}
+              hairConfig={draft.hairConfig}
+              onChange={(patch: {
+                heightCm?: number;
+                weightKg?: number;
+                bodyZones?: BodyZones;
+                bodyShape?: BodyShape;
+                verticalProportion?: VerticalProportion;
+                bodyBuild?: BodyBuild;
+                fitPreference?: FitPreference;
+                tweaks?: UserProfile['tweaks'];
+              }) => {
+                setDraft((prev) => ({
+                  ...prev,
+                  ...patch,
+                }));
+              }}
+            />
+          )}
 
-        {step === 2 && (
-          <StepSelfieHair
-            profile={{
-              gender: draft.gender,
-              heightCm: draft.heightCm,
-              weightKg: draft.weightKg,
-              bodyShape: draft.bodyShape,
-              verticalProportion: draft.verticalProportion,
-              bodyBuild: draft.bodyBuild,
-              tweaks: draft.tweaks,
-            }}
-            selfieFaceBlobs={draft.selfieFaceBlobs}
-            activeSelfieIndex={draft.activeSelfieIndex}
-            skinToneHex={draft.skinToneHex}
-            hairConfig={draft.hairConfig}
-            onUpdateSelfies={(blobs, activeIndex) => {
-              setDraft((prev) => ({
-                ...prev,
-                selfieFaceBlobs: blobs,
-                activeSelfieIndex: activeIndex,
-              }));
-            }}
-            onUpdateSkinTone={(hex) => {
-              setDraft((prev) => ({ ...prev, skinToneHex: hex }));
-            }}
-            onUpdateHair={(hair: HairConfig) => {
-              setDraft((prev) => ({ ...prev, hairConfig: hair }));
-            }}
-          />
-        )}
+          {step === 2 && (
+            <StepSelfieHair
+              profile={{
+                gender: draft.gender,
+                heightCm: draft.heightCm,
+                weightKg: draft.weightKg,
+                bodyShape: draft.bodyShape,
+                verticalProportion: draft.verticalProportion,
+                bodyBuild: draft.bodyBuild,
+                tweaks: draft.tweaks,
+              }}
+              selfieFaceBlobs={draft.selfieFaceBlobs}
+              activeSelfieIndex={draft.activeSelfieIndex}
+              skinToneHex={draft.skinToneHex}
+              hairConfig={draft.hairConfig}
+              onUpdateSelfies={(blobs, activeIndex) => {
+                setDraft((prev) => ({
+                  ...prev,
+                  selfieFaceBlobs: blobs,
+                  activeSelfieIndex: activeIndex,
+                }));
+              }}
+              onUpdateSkinTone={(hex) => {
+                setDraft((prev) => ({ ...prev, skinToneHex: hex }));
+              }}
+              onUpdateHair={(hair: HairConfig) => {
+                setDraft((prev) => ({ ...prev, hairConfig: hair }));
+              }}
+            />
+          )}
 
-        {step === 3 && (
-          <StepStyleInterests
-            favoriteStyles={draft.favoriteStyles}
-            favoritePalettes={draft.favoritePalettes}
-            onChangeStyles={(styles) => {
-              setDraft((prev) => ({ ...prev, favoriteStyles: styles }));
-            }}
-            onChangePalettes={(palettes) => {
-              setDraft((prev) => ({ ...prev, favoritePalettes: palettes }));
-            }}
-          />
-        )}
+          {step === 3 && (
+            <StepStyleInterests
+              favoriteStyles={draft.favoriteStyles}
+              favoritePalettes={draft.favoritePalettes}
+              onChangeStyles={(styles) => {
+                setDraft((prev) => ({ ...prev, favoriteStyles: styles }));
+              }}
+              onChangePalettes={(palettes) => {
+                setDraft((prev) => ({ ...prev, favoritePalettes: palettes }));
+              }}
+            />
+          )}
+        </Suspense>
       </main>
 
       <footer className="fixed inset-x-0 bottom-0 z-20 border-t border-[var(--border-hairline)] bg-white">

@@ -57,6 +57,75 @@ export interface OpticalLensHandle {
   dispose: () => void;
 }
 
+export interface OpticalWebGLContext {
+  readonly VERTEX_SHADER: number;
+  readonly FRAGMENT_SHADER: number;
+  readonly COMPILE_STATUS: number;
+  readonly LINK_STATUS: number;
+  readonly ARRAY_BUFFER: number;
+  readonly STATIC_DRAW: number;
+  readonly COLOR_BUFFER_BIT: number;
+  readonly FLOAT: number;
+  readonly TRIANGLES: number;
+  getExtension: {
+    (name: 'WEBGL_debug_renderer_info'): WEBGL_debug_renderer_info | null;
+    (name: 'WEBGL_lose_context'): WEBGL_lose_context | null;
+  };
+  getParameter: (pname: number) => string | number | boolean | null;
+  createShader: (type: number) => WebGLShader | null;
+  shaderSource: (shader: WebGLShader, source: string) => void;
+  compileShader: (shader: WebGLShader) => void;
+  getShaderParameter: (shader: WebGLShader, pname: number) => boolean;
+  deleteShader: (shader: WebGLShader | null) => void;
+  createProgram: () => WebGLProgram | null;
+  attachShader: (program: WebGLProgram, shader: WebGLShader) => void;
+  linkProgram: (program: WebGLProgram) => void;
+  getProgramParameter: (program: WebGLProgram, pname: number) => boolean;
+  deleteProgram: (program: WebGLProgram | null) => void;
+  createBuffer: () => WebGLBuffer | null;
+  bindBuffer: (target: number, buffer: WebGLBuffer | null) => void;
+  bufferData: (target: number, data: ArrayBufferView | null, usage: number) => void;
+  deleteBuffer: (buffer: WebGLBuffer | null) => void;
+  getAttribLocation: (program: WebGLProgram, name: string) => number;
+  getUniformLocation: (program: WebGLProgram, name: string) => WebGLUniformLocation | null;
+  isContextLost: () => boolean;
+  viewport: (x: number, y: number, width: number, height: number) => void;
+  clearColor: (r: number, g: number, b: number, a: number) => void;
+  clear: (mask: number) => void;
+  useProgram: (program: WebGLProgram | null) => void;
+  enableVertexAttribArray: (index: number) => void;
+  vertexAttribPointer: (
+    index: number,
+    size: number,
+    type: number,
+    normalized: boolean,
+    stride: number,
+    offset: number,
+  ) => void;
+  uniform2f: (location: WebGLUniformLocation | null, x: number, y: number) => void;
+  uniform1f: (location: WebGLUniformLocation | null, x: number) => void;
+  drawArrays: (mode: number, first: number, count: number) => void;
+}
+
+export interface OpticalCanvasSurface {
+  width: number;
+  height: number;
+  getContext: (
+    contextId: 'webgl2',
+    options?: WebGLContextAttributes,
+  ) => OpticalWebGLContext | null;
+  addEventListener: (
+    type: string,
+    listener: EventListenerOrEventListenerObject,
+    options?: boolean | AddEventListenerOptions,
+  ) => void;
+  removeEventListener: (
+    type: string,
+    listener: EventListenerOrEventListenerObject,
+    options?: boolean | EventListenerOptions,
+  ) => void;
+}
+
 export function prefersReducedMotion(): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
     return true;
@@ -64,7 +133,7 @@ export function prefersReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-function isSoftwareRenderer(gl: WebGL2RenderingContext): boolean {
+function isSoftwareRenderer(gl: OpticalWebGLContext): boolean {
   const debugExt = gl.getExtension('WEBGL_debug_renderer_info');
   if (!debugExt) {
     return false;
@@ -79,7 +148,7 @@ function isSoftwareRenderer(gl: WebGL2RenderingContext): boolean {
 }
 
 function compileShader(
-  gl: WebGL2RenderingContext,
+  gl: OpticalWebGLContext,
   type: number,
   source: string,
 ): WebGLShader | null {
@@ -101,7 +170,7 @@ export function getActiveWebglLensCount(): number {
 }
 
 export function mountOpticalLens(
-  canvas: HTMLCanvasElement,
+  canvas: OpticalCanvasSurface,
   onFallback: () => void,
 ): OpticalLensHandle | null {
   if (prefersReducedMotion() || activeWebglLenses >= MAX_WEBGL_LENSES) {
@@ -215,6 +284,8 @@ export function mountOpticalLens(
     if (!gl.isContextLost()) {
       gl.deleteBuffer(buffer);
       gl.deleteProgram(program);
+      const loseExt = gl.getExtension('WEBGL_lose_context');
+      loseExt?.loseContext();
     }
     activeWebglLenses = Math.max(0, activeWebglLenses - 1);
   };

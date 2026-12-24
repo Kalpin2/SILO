@@ -51,7 +51,7 @@ export function StepStyleInterests({
               Dipakai langsung oleh mesin rekomendasi offline di tab FOR YOU.
             </p>
           </div>
-          <span className="font-mono-spec text-[var(--text-primary)]">
+          <span className="font-mono-spec shrink-0 whitespace-nowrap text-[var(--text-primary)]">
             {favoriteStyles.length} / 4
           </span>
         </div>

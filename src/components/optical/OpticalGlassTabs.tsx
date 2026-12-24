@@ -62,12 +62,15 @@ export function OpticalGlassTabs<T extends string>({
     }
     lensRef.current = handle;
     canvas.style.opacity = '1';
-    syncPillGeometry();
+    const pill = pillRef.current;
+    if (pill && pill.offsetWidth > 0 && pill.offsetHeight > 0) {
+      handle.render(pill.offsetWidth, pill.offsetHeight, 0.2);
+    }
     return () => {
       handle.dispose();
       lensRef.current = null;
     };
-  }, [syncPillGeometry]);
+  }, []);
 
   useEffect(() => {
     syncPillGeometry();

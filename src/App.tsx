@@ -1,15 +1,31 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useCallback, useState } from 'react';
-import { ParametricAvatar } from './components/avatar/ParametricAvatar';
+import { lazy, Suspense, useCallback, useState } from 'react';
 import type { AppTab } from './components/layout/AppShell';
-import { AppShell } from './components/layout/AppShell';
-import { CommandPalette } from './components/layout/CommandPalette';
 import { TabErrorBoundary } from './components/layout/TabErrorBoundary';
-import { OnboardingWizard } from './components/onboarding/OnboardingWizard';
-import { BODY_SHAPE_PRESETS } from './data/bodyPresets';
-import type { UserProfile } from './db/schema';
 import { db } from './db/schema';
 import { useGlobalShortcuts } from './hooks/useGlobalShortcuts';
+
+const AppShell = lazy(() =>
+  import('./components/layout/AppShell').then((m) => ({
+    default: m.AppShell,
+  })),
+);
+
+const OnboardingWizard = lazy(() =>
+  import('./components/onboarding/OnboardingWizard').then((m) => ({
+    default: m.OnboardingWizard,
+  })),
+);
+const CommandPalette = lazy(() =>
+  import('./components/layout/CommandPalette').then((m) => ({
+    default: m.CommandPalette,
+  })),
+);
+const TabWorkspacePreview = lazy(() =>
+  import('./components/layout/TabWorkspacePreview').then((m) => ({
+    default: m.TabWorkspacePreview,
+  })),
+);
 
 const TAB_TITLES: Record<AppTab, string> = {
   closet: 'CLOSET',
@@ -19,44 +35,9 @@ const TAB_TITLES: Record<AppTab, string> = {
   profile: 'PROFILE',
 };
 
-function TabWorkspacePreview({
-  tab,
-  profile,
-}: {
-  tab: AppTab;
-  profile: UserProfile;
-}) {
-  const shape = BODY_SHAPE_PRESETS[profile.bodyShape];
-  const activeSelfie = profile.selfieFaceBlobs[profile.activeSelfieIndex] ?? null;
-
+function WorkspaceSkeleton() {
   return (
-    <section className="grid grid-cols-1 gap-6 border border-[var(--border-hairline)] bg-white p-5 lg:grid-cols-12">
-      <div className="space-y-2 lg:col-span-8">
-        <span className="font-mono-spec text-[var(--text-muted)]">
-          SILO ARCHIVE · {TAB_TITLES[tab]}
-        </span>
-        <h1 className="font-display text-3xl text-[var(--text-primary)]">
-          {profile.heightCm} CM · {profile.weightKg} KG · {shape.shortLabel}
-        </h1>
-        <p className="text-sm text-[var(--text-secondary)]">{shape.stylingTip}</p>
-      </div>
-      <div className="mx-auto w-full max-w-[180px] lg:col-span-4">
-        <ParametricAvatar
-          profile={{
-            gender: profile.gender,
-            heightCm: profile.heightCm,
-            weightKg: profile.weightKg,
-            bodyShape: profile.bodyShape,
-            verticalProportion: profile.verticalProportion,
-            bodyBuild: profile.bodyBuild,
-            tweaks: profile.tweaks,
-          }}
-          skinToneHex={profile.skinToneHex}
-          hairConfig={profile.hairConfig}
-          selfieFaceBlob={activeSelfie}
-        />
-      </div>
-    </section>
+    <div className="min-h-[380px] border border-[var(--border-hairline)] bg-[var(--bg-surface)]" />
   );
 }
 
@@ -86,44 +67,54 @@ export function App() {
   const profile = profileQuery.profile;
   if (!profile || !profile.onboardingCompleted) {
     return (
-      <OnboardingWizard
-        onComplete={() => {
-          setActiveTab('closet');
-        }}
-      />
+      <Suspense fallback={<div className="min-h-screen bg-[var(--bg-canvas)]" />}>
+        <OnboardingWizard
+          onComplete={() => {
+            setActiveTab('closet');
+          }}
+        />
+      </Suspense>
     );
   }
 
   return (
     <>
-      <AppShell
-        activeTab={activeTab}
-        onSelectTab={setActiveTab}
-        onOpenCommandPalette={() => {
-          setPaletteOpen(true);
-        }}
-      >
-        <TabErrorBoundary tabLabel={TAB_TITLES[activeTab]} resetKey={activeTab}>
-          <TabWorkspacePreview tab={activeTab} profile={profile} />
-        </TabErrorBoundary>
-      </AppShell>
+      <Suspense fallback={<div className="min-h-screen bg-[var(--bg-canvas)]" />}>
+        <AppShell
+          activeTab={activeTab}
+          onSelectTab={setActiveTab}
+          onOpenCommandPalette={() => {
+            setPaletteOpen(true);
+          }}
+        >
+          <TabErrorBoundary tabLabel={TAB_TITLES[activeTab]} resetKey={activeTab}>
+            <Suspense fallback={<WorkspaceSkeleton />}>
+              <TabWorkspacePreview tab={activeTab} profile={profile} />
+            </Suspense>
+          </TabErrorBoundary>
+        </AppShell>
+      </Suspense>
 
-      <CommandPalette
-        open={paletteOpen}
-        onClose={() => {
-          setPaletteOpen(false);
-        }}
-        onNavigateTab={setActiveTab}
-        onTriggerAction={(action) => {
-          if (action === 'add_garment') {
-            setActiveTab('closet');
-          } else if (action === 'shuffle_outfit') {
-            setActiveTab('foryou');
-          } else {
-            setActiveTab('profile');
-          }
-        }}
-      />
+      {paletteOpen && (
+        <Suspense fallback={null}>
+          <CommandPalette
+            open={paletteOpen}
+            onClose={() => {
+              setPaletteOpen(false);
+            }}
+            onNavigateTab={setActiveTab}
+            onTriggerAction={(action) => {
+              if (action === 'add_garment') {
+                setActiveTab('closet');
+              } else if (action === 'shuffle_outfit') {
+                setActiveTab('foryou');
+              } else {
+                setActiveTab('profile');
+              }
+            }}
+          />
+        </Suspense>
+      )}
     </>
   );
 }

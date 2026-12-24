@@ -52,7 +52,7 @@ Follow `AGENTS.md` and `ENGINEERING_STANDARDS.md`: zero useless comments, proper
   - **Implementation:** Author clean 2-layer SVG paths (`backPath`, `frontPath`) for 6 Female, 3 Hijab (`pashmina`, `segi empat clean`, `sport`), and 7 Male styles. Build `<ParametricAvatar />` with cyclorama backdrop, oval contact shadow, `zIndex 0` back hair, skin-toned parametric body, garment slot children, selfie/neutral head, `zIndex 9` front hair (`front`/`back` shoulder fall), and `1%` idle breathing (`isExporting` disables animation).
   - **Verify:** `npm run verify` passes.
 
-- [ ] **T1.3 — Build Selfie Oval Face Cropper, Auto Skin-Tone & Reusable Hair Picker**
+- [x] **T1.3 — Build Selfie Oval Face Cropper, Auto Skin-Tone & Reusable Hair Picker**
   - **Target files:** `src/components/avatar/HairPickerPanel.tsx`, `src/components/onboarding/StepSelfieHair.tsx`
   - **Implementation:** Build 1–3 selfie uploader with `Ganti Gaya Rambut` (oval face mask cropper) vs `Pakai Rambut Asli`, Web Worker cheek skin-tone auto-sampler + manual swatch/hex override, 16 hair/hijab presets, color swatches, and `Depan / Belakang Bahu` toggle.
   - **Verify:** `npm run verify` passes.

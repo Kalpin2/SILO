@@ -225,7 +225,10 @@ export async function renderCompositeAvatarCanvas(
     const drawW = img.naturalWidth * fitScale;
     const drawH = img.naturalHeight * fitScale;
     const centerX = box.x + box.width / 2 + layer.x;
-    const centerY = box.y + drawH / 2 + layer.y;
+    const centerY =
+      layer.slot === 'footwear'
+        ? box.y + box.height - drawH / 2 + layer.y
+        : box.y + drawH / 2 + layer.y;
 
     ctx.save();
     ctx.translate(centerX, centerY);

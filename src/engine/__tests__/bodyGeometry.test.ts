@@ -153,6 +153,22 @@ describe('bodyGeometry invariants', () => {
           expect(box.x + box.width).toBeLessThanOrEqual(AVATAR_VIEWBOX_WIDTH);
           expect(box.y + box.height).toBeLessThanOrEqual(AVATAR_VIEWBOX_HEIGHT);
         }
+
+        expect(g.snapBoxes.inner.width).toBeGreaterThanOrEqual(g.shoulderHalfW * 2);
+        expect(g.snapBoxes.mid.width).toBeGreaterThanOrEqual(g.snapBoxes.inner.width);
+        expect(g.snapBoxes.outer.width).toBeGreaterThanOrEqual(g.snapBoxes.mid.width);
+
+        expect(g.snapBoxes.bottom.width).toBeGreaterThanOrEqual(g.hipHalfW * 2);
+        expect(g.snapBoxes.bottom.y).toBeLessThanOrEqual(g.waistY);
+        expect(g.snapBoxes.bottom.y + g.snapBoxes.bottom.height).toBeGreaterThanOrEqual(
+          g.ankleY - 12,
+        );
+
+        expect(g.snapBoxes.footwear.y).toBeGreaterThanOrEqual(g.kneeY);
+        expect(g.snapBoxes.footwear.y + g.snapBoxes.footwear.height).toBeGreaterThanOrEqual(
+          g.ankleY,
+        );
+        expect(g.snapBoxes.footwear.width).toBeGreaterThanOrEqual(g.hipHalfW * 1.8);
       }),
       { numRuns: 150 },
     );

@@ -81,7 +81,7 @@ Follow `AGENTS.md` and `ENGINEERING_STANDARDS.md`: zero useless comments, proper
   - **Implementation:** Implement crop -> pre-downscale `<= 1024px` -> `@imgly/background-removal` (CDN weights + progress + `Lewati Hapus BG`) -> Web Worker 1px alpha edge-feather & daylight highlight harmonization -> WebP `<= 120 KB` -> Web Worker color quantization. Support file upload, drag-drop, and `Ctrl+V` clipboard paste plus tagging form (`Owned`/`Wishlist`, slot, fit, styles, URL, price IDR, optional pasted size chart text).
   - **Verify:** `npm run verify` passes; `check-dist-size.mjs` confirms zero bundled ML weights.
 
-- [ ] **T2.3 — Build Fit Advisor, Marketplace Regex/OCR Parser & Closet Analytics + Property Tests**
+- [x] **T2.3 — Build Fit Advisor, Marketplace Regex/OCR Parser & Closet Analytics + Property Tests**
   - **Target files:** `src/engine/fitAdvisor.ts`, `src/engine/sizeChartParser.ts`, `src/engine/closetAnalytics.ts`, `src/engine/__tests__/fitAdvisor.test.ts`, `src/engine/__tests__/sizeChartParser.test.ts`, `src/engine/__tests__/closetAnalytics.test.ts`
   - **Implementation:** Implement anthropometric body cm estimator, slot ease scoring (`Snug` / `Ideal` / `Roomy` + `fitMatchPercent`), Indonesian marketplace regex parser (strips prices/tolerance, normalizes half-width `LD`), lazy `scanSizeChartImage` via dynamic `import('tesseract.js')` with `worker.terminate()` in `finally`, and `computeClosetAnalytics` (owned/wishlist counts, wishlist IDR sum, palette share bar, capsule gap insights). Prove all invariants via `fast-check`.
   - **Verify:** `npm run verify` passes; `tesseract.js` emits as a lazy chunk.
